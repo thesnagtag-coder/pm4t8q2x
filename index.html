@@ -92,6 +92,12 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;p
 .qty{display:flex;align-items:center;gap:4px}
 .qty button{width:32px;height:32px;border-radius:10px;border:1px solid rgba(0,0,0,.08);background:var(--card);font-weight:800}
 .qty b{min-width:30px;text-align:center;font-size:14px}
+.qty button.rm{background:#fff3ea;color:var(--warn);margin-left:4px;font-size:15px}
+body.dark .qty button.rm{background:#3a2a1f}
+.srch{display:flex;gap:6px;align-items:center;margin:8px 0}
+.srch input{flex:1}
+.srch button{flex:0 0 auto;border:none;border-radius:12px;padding:10px 14px;font-weight:700;background:var(--b-bg);color:var(--b-ink)}
+.srch .clr{background:var(--chip);color:var(--soft);padding:10px 12px}
 .msgs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .msg{font-size:13.5px;padding:8px 10px;border-radius:12px;background:var(--chip)}
 .msg.ok{color:var(--ok)} .msg.warn{color:var(--warn);background:#fff3ea} .msg.info{color:var(--info)}
@@ -251,7 +257,7 @@ nav.bottom button.on{color:var(--ink)}
   <h2 class="sec-title">Food tiles</h2>
   <p class="sub">Every food: hand portion, grams, kcal, protein, carbs, fibre and fat per portion. Tap a tile to see carbs, fibre and fat, and to edit, delete or hide it. To add food, use “+ Add food” on the Today tab.</p>
   <button class="btn" id="addMyFood" style="width:100%;margin:6px 0">+ Add my own food</button>
-  <input id="foodSearch" placeholder="Search foods, e.g. chicken" style="margin:8px 0">
+  <div class="srch"><input id="foodSearch" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods, e.g. watermelon"><button class="clr" id="foodClr" aria-label="Clear search">✕</button><button id="foodGo">Search</button></div>
   <div class="tabs" id="foodTabs"></div>
   <div id="foodNote" class="groupnote"></div>
   <div class="tiles" id="foodTiles"></div>
@@ -299,7 +305,7 @@ nav.bottom button.on{color:var(--ink)}
     <div class="sh-head">
       <div class="row"><h3 id="pickTitle" style="font-size:18px;font-weight:800"></h3><button class="iconbtn" id="pickClose">Done</button></div>
       <p class="sub" id="pickAim" style="margin-top:6px"></p>
-      <input id="pickSearch" placeholder="Search foods">
+      <div class="srch"><input id="pickSearch" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods, e.g. watermelon"><button class="clr" id="pickClr" aria-label="Clear search">✕</button><button id="pickGo">Search</button></div>
       <div class="tabs" id="pickTabs" style="margin-top:8px"></div>
     </div>
     <div class="sh-body">
@@ -694,7 +700,7 @@ function renderToday(){
   var list = items.length ? items.map(function(it,ix){
    var x=F[it.id]; if(!x) return "";
    return '<div class="item '+x.g+'"><span class="strip"></span><div><div class="nm">'+esc(x.n)+'</div><div class="meta">'+fmtQ(it.q)+' × '+esc(x.hp)+' ('+esc(x.w)+') · '+Math.round(x.p*it.q)+' g protein · '+r1(x.c*it.q)+' g carbs</div></div>'+
-    '<div class="qty"><button data-a="dec" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="Less">−</button><b>'+fmtQ(it.q)+'</b><button data-a="inc" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="More">+</button></div></div>';
+    '<div class="qty"><button data-a="dec" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="Less">−</button><b>'+fmtQ(it.q)+'</b><button data-a="inc" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="More">+</button><button class="rm" data-a="rm" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="Remove">✕</button></div></div>';
   }).join("") : '<div class="empty">No tiles yet</div>';
   var msgs = mealMsgs(meal,items,t).map(function(x){return '<div class="msg '+x[0]+'">'+x[1]+'</div>';}).join("");
   return '<div class="card meal"><div class="row" style="justify-content:space-between"><h3>'+meal.n+'</h3><span class="pill '+meal.tagc+'">'+meal.tag+'</span></div>'+
@@ -711,6 +717,7 @@ $("meals").addEventListener("click",function(e){
  if(a==="add") openPicker(m);
  else if(a==="inc"){ S.day.meals[m][i].q=Math.min(5,S.day.meals[m][i].q+0.5); commit(); }
  else if(a==="dec"){ var it=S.day.meals[m][i]; if(it.q<=0.5) S.day.meals[m].splice(i,1); else it.q-=0.5; commit(); }
+ else if(a==="rm"){ var gone=S.day.meals[m].splice(i,1)[0]; commit(); if(gone&&F[gone.id]) toast(F[gone.id].n+" removed"); }
  else if(a==="fav") saveFav(m);
 });
 function commit(){ save(); renderToday(); renderHabits(); }
@@ -753,9 +760,16 @@ function tileHTML(x, manage){
   (tags.length?'<span class="tags">'+tags.map(function(t){return '<span class="tag">'+t+'</span>';}).join("")+'</span>':'')+
   (manage?'<span class="acts">'+(x.custom?'<span class="act" data-act="edit">Edit</span><span class="act" data-act="del">Delete</span>':(S.hidden.indexOf(x.id)>-1?'<span class="act" data-act="unhide">Show again</span>':'<span class="act" data-act="hide">Hide from my lists</span>'))+'</span>':'')+'</span></button>';
 }
+function norm(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," "); }
+function matches(x,q){
+ var hay=norm(x.n+" "+(x.note||"")+" "+GROUPS[x.g].full), flat=hay.replace(/ /g,"");
+ return norm(q).split(" ").filter(Boolean).every(function(w){
+  var s1=w.replace(/(es|s)$/,""); return flat.indexOf(w)>-1 || (s1.length>2 && flat.indexOf(s1)>-1);
+ });
+}
 function filterFoods(tab,q,showHidden){
- q=(q||"").trim().toLowerCase();
- return S.custom.concat(FOODS).filter(function(x){ var hid=S.hidden.indexOf(x.id)>-1; return (showHidden?hid:!hid) && (tab==="all"||x.g===tab) && (!q || x.n.toLowerCase().indexOf(q)>-1); });
+ q=(q||"").trim();
+ return S.custom.concat(FOODS).filter(function(x){ var hid=S.hidden.indexOf(x.id)>-1; return (showHidden?hid:!hid) && (q ? true : (tab==="all"||x.g===tab)) && (!q || matches(x,q)); });
 }
 function renderPicker(){
  renderTabs($("pickTabs"),pickTab);
@@ -778,7 +792,12 @@ function tplRow(name,items,ref){
  return '<div class="tpl"><div><div class="tt">'+esc(name)+'</div><div class="dots">'+dots+'</div><div class="tiny muted">≈'+pr+' g protein</div></div><button class="btn small" data-ref="'+ref+'">Add</button></div>';
 }
 $("pickTabs").addEventListener("click",function(e){var b=e.target.closest(".tab"); if(!b)return; pickTab=b.dataset.t; renderPicker();});
-$("pickSearch").addEventListener("input",function(){ if(this.value) pickTab="all"; renderPicker(); });
+function pickDo(){ if($("pickSearch").value.trim()) pickTab="all"; renderPicker(); }
+$("pickSearch").addEventListener("input",pickDo);
+$("pickSearch").addEventListener("search",pickDo);
+$("pickSearch").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); pickDo(); this.blur(); } });
+$("pickGo").onclick=function(){ pickDo(); $("pickSearch").blur(); };
+$("pickClr").onclick=function(){ $("pickSearch").value=""; pickTab="r"; renderPicker(); };
 $("pickTiles").addEventListener("click",function(e){var b=e.target.closest(".tile"); if(!b)return; if(e.target.closest("[data-info]")){ b.classList.toggle("open"); return; } addToMeal(pickMeal,[[b.dataset.id,1]]); toast(F[b.dataset.id].n+" added"); });
 $("pickFavs").addEventListener("click",function(e){
  var b=e.target.closest("button[data-ref]"); if(!b)return;
@@ -861,14 +880,20 @@ function renderFoods(){
  renderTabs($("foodTabs"),foodTab);
  var q=$("foodSearch").value;
  var gr=GROUPS[foodTab];
- $("foodNote").innerHTML = (foodTab!=="all" && !q) ? '<span class="pill '+foodTab+'">'+gr.badge+'</span><p style="margin:8px 0 0"><b>Portion:</b> '+gr.rule+'</p>' : '';
+ var nres=q?filterFoods(foodTab,q,showHidden).length:0;
+ $("foodNote").innerHTML = q ? '<p class="sub" style="margin:0">'+nres+' food'+(nres===1?'':'s')+' found for “'+esc(q.trim())+'”</p>' : (foodTab!=="all") ? '<span class="pill '+foodTab+'">'+gr.badge+'</span><p style="margin:8px 0 0"><b>Portion:</b> '+gr.rule+'</p>' : '';
  $("foodTiles").innerHTML = filterFoods(foodTab,q,showHidden).map(function(x){return tileHTML(x,true);}).join("") || '<p class="muted">'+(showHidden?'No hidden foods here.':'No foods found.')+'</p>';
  var tb=$("toggleHidden"); tb.style.display=(S.hidden.length||showHidden)?"block":"none";
  tb.textContent = showHidden ? "Back to my food lists" : "Show hidden foods ("+S.hidden.length+")";
 }
 $("toggleHidden").onclick=function(){ showHidden=!showHidden; renderFoods(); };
 $("foodTabs").addEventListener("click",function(e){var b=e.target.closest(".tab"); if(!b)return; foodTab=b.dataset.t; renderFoods();});
-$("foodSearch").addEventListener("input",function(){ if(this.value) foodTab="all"; renderFoods(); });
+function foodDo(){ if($("foodSearch").value.trim()) foodTab="all"; renderFoods(); }
+$("foodSearch").addEventListener("input",foodDo);
+$("foodSearch").addEventListener("search",foodDo);
+$("foodSearch").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); foodDo(); this.blur(); } });
+$("foodGo").onclick=function(){ foodDo(); $("foodSearch").blur(); };
+$("foodClr").onclick=function(){ $("foodSearch").value=""; foodTab="g"; renderFoods(); };
 $("foodTiles").addEventListener("click",function(e){
  var b=e.target.closest(".tile"); if(!b) return;
  var act=e.target.closest("[data-act]");
