@@ -68,6 +68,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;p
 .bars{display:flex;flex-direction:column;gap:9px}
 .bar .t{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
 .bar .t span{color:var(--soft);font-weight:500}
+.bar.tap{cursor:pointer}
 .track{height:9px;border-radius:9px;background:var(--chip);overflow:hidden;margin-top:4px}
 .fill{height:100%;border-radius:9px;transition:width .3s}
 .kcal{font-size:13px;color:var(--soft);margin-top:2px}
@@ -553,7 +554,7 @@ var FOOD_HABITS = [
 var LIFE_HABITS = [
  {id:"str",t:"Strength training today",h:"Or a planned rest day between sessions"},
  {id:"pro",t:"Protein goal reached",h:"Ticks itself when your planner reaches your goal",auto:"protein"},
- {id:"mov",t:"Moved more today",h:"Walks, stairs, housework, getting up often"},
+ {id:"mov",t:"Moved more today",h:"Walks, stairs, housework, getting up often",auto:"steps"},
  {id:"hiit",t:"HIIT session this week",h:"Once a week. Stays ticked until Monday",weekly:1},
  {id:"alc",t:"Alcohol-free today",h:"Reduce or eliminate"},
  {id:"slp",t:"Prioritised sleep",h:"Adults are advised 7 or more hours a night (CDC, AASM)"}
@@ -684,6 +685,21 @@ function dayTotals(){
  return T;
 }
 
+/* ---------- NUTRIENT DENSITY ----------
+ 3 checks from the plan: (1) at least 4 green fists, (2) at least 4 different vegetables or fruits,
+ (3) extras (sugar, sauces, sweets, alcohol) kept to 2 portions or fewer. */
+var EXTRAS=["sugar","honey","jam","ketch","chili","wine","rusk","choc","jelly"];
+function density(){
+ var greens=0, plants={}, extras=0, any=false;
+ MEALS.forEach(function(m){ S.day.meals[m.id].forEach(function(i){ var x=F[i.id]; if(!x) return; any=true;
+  if(x.g==="g"){ greens+=i.q*(x.t||1); plants[i.id]=1; }
+  if(x.fruit) plants[i.id]=1;
+  if(EXTRAS.indexOf(i.id)>-1) extras+=i.q; }); });
+ var n=Object.keys(plants).length;
+ var checks=[[greens>=4,"Vegetables: "+(Math.round(greens*10)/10)+" green fists (aim 4 or more)"],[n>=4,"Variety: "+n+" different vegetables or fruits (aim 4 or more)"],[extras<=2,"Extras (sugar, sauces, sweets, alcohol): "+(Math.round(extras*10)/10)+" portions (2 or fewer)"]];
+ var score=checks.filter(function(c){return c[0];}).length;
+ return {any:any,score:score,checks:checks,label:!any?"Not started":score===3?"Good":score===2?"OK":"Low"};
+}
 /* ---------- RENDER TODAY ---------- */
 function renderToday(){
  var d=new Date(); $("todayLbl").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
@@ -696,14 +712,24 @@ function renderToday(){
   else txt=Math.round(val)+" / "+goal+" g";
   return '<div class="bar"><div class="t">'+lbl+'<span>'+txt+'</span></div><div class="track"><div class="fill" style="width:'+w+'%;background:'+col+'"></div></div></div>';
  }
- $("bars").innerHTML = bar("Fibre",T.fb,st.fibre,"var(--g-dot)") + bar("Carbs",T.c,st.carbs,"var(--y-dot)","max") +
-  '<div class="kcal">≈ '+Math.round(T.kcal)+' kcal · fat '+Math.round(T.f)+' g · net carbs '+Math.round(T.c-T.fb)+' g</div>';
+ var D=density(), steps=S.day.steps||0;
+ var kcalBar = st.kcal ? (function(){ var w=Math.min(100,T.kcal/st.kcal*100), col=T.kcal>st.kcal?"var(--warn)":"var(--b-dot)";
+   return '<div class="bar tap" data-pil="kcal"><div class="t">Calories<span>'+Math.round(T.kcal)+' / '+st.kcal+' kcal</span></div><div class="track"><div class="fill" style="width:'+w+'%;background:'+col+'"></div></div></div>'; })()
+  : '<div class="bar tap" data-pil="kcal"><div class="t">Calories<span>≈ '+Math.round(T.kcal)+' kcal · <u>set target</u></span></div></div>';
+ var dCol = D.label==="Good"?"var(--ok)":D.label==="OK"?"var(--y-ink)":D.label==="Low"?"var(--warn)":"var(--soft)";
+ var densRow='<div class="bar tap" data-pil="dens"><div class="t">Nutrient density<span style="color:'+dCol+';font-weight:800">'+D.label+(D.any?' ('+D.score+'/3)':'')+' ›</span></div></div>';
+ var stepBar = st.steps ? (function(){ var w=Math.min(100,steps/st.steps*100);
+   return '<div class="bar tap" data-pil="steps"><div class="t">Steps<span>'+steps.toLocaleString()+' / '+st.steps.toLocaleString()+' · <u>edit</u></span></div><div class="track"><div class="fill" style="width:'+w+'%;background:var(--p-dot)"></div></div></div>'; })()
+  : '<div class="bar tap" data-pil="steps"><div class="t">Steps<span>'+(steps?steps.toLocaleString()+' · ':'')+'<u>'+(steps?'edit':'add steps')+'</u></span></div></div>';
+ $("bars").innerHTML = bar("Fibre",T.fb,st.fibre,"var(--g-dot)") + bar("Carbs",T.c,st.carbs,"var(--y-dot)","max") + kcalBar + densRow + stepBar +
+  '<div class="kcal">fat '+Math.round(T.f)+' g · net carbs '+Math.round(T.c-T.fb)+' g</div>';
  var dm=[];
  var any = MEALS.some(function(m){return S.day.meals[m.id].length;});
  if(any){
   if(T.p>=st.protein) dm.push(["ok","✓ Protein goal reached. Well done."]);
   else dm.push(["info",Math.round(st.protein-T.p)+" g protein still to go. Add a palm or a protein snack."]);
   if(T.fb<st.fibre) dm.push(["info","Fibre "+Math.round(T.fb)+" g. Boost with green tiles, berries, chia, flax, beans or lentils."]);
+  if(st.kcal && T.kcal>st.kcal) dm.push(["warn","Over your calorie target by "+Math.round(T.kcal-st.kcal)+" kcal."]);
   if(T.c>st.carbs) dm.push(["warn","Over your carb limit. Swap a YELLOW for cauliflower rice or mash tomorrow."]);
  var eyeIds=[]; MEALS.forEach(function(m){ S.day.meals[m.id].forEach(function(i){ if(EYE[i.id] && eyeIds.indexOf(i.id)<0) eyeIds.push(i.id); }); });
   var hasO=eyeIds.some(function(i){return EYE[i]==="o";});
@@ -729,6 +755,28 @@ function renderToday(){
  }).join("");
 }
 
+$("bars").addEventListener("click",function(e){
+ var r=e.target.closest("[data-pil]"); if(!r) return; var k=r.dataset.pil;
+ if(k==="kcal") $("setBtn").onclick();
+ else if(k==="steps"){
+  dialog('<h3 style="font-size:18px;font-weight:800">Today\'s steps</h3><p class="sub">Type the number from your Galaxy Watch (Samsung Health).</p><input id="stepIn" type="number" inputmode="numeric" min="0" max="100000" value="'+(S.day.steps||"")+'" placeholder="e.g. 6500"><p class="tiny" id="stepErr" style="color:var(--warn);margin:6px 0 0"></p>',function(){
+   var v=$("stepIn").value.trim(), n=v===""?0:parseInt(v,10);
+   if(isNaN(n)||n<0||n>100000){ $("stepErr").textContent="Please type a number between 0 and 100,000."; return false; }
+   S.day.steps=n; save(); renderToday(); renderHabits(); toast("Steps saved");
+  },"Save");
+  setTimeout(function(){var el=$("stepIn"); if(el) el.focus();},50);
+ }
+ else if(k==="dens"){
+  var D=density();
+  dlgInfo('<h3 style="font-size:18px;font-weight:800">Nutrient density: '+D.label+(D.any?' ('+D.score+'/3)':'')+'</h3><p class="sub">Nutrient-dense food gives lots of vitamins, minerals and fibre for its calories. The app checks 3 things from your plan:</p>'+
+   D.checks.map(function(c){return '<div class="msg '+(c[0]?"ok":"warn")+'" style="margin-top:6px">'+(c[0]?"✓ ":"○ ")+c[1]+'</div>';}).join("")+
+   '<p class="tiny muted" style="margin:10px 0 0">How to raise it: add a green fist, swap an extra for fruit, or pick a vegetable you have not had today.</p>');
+ }
+});
+function dlgInfo(html){
+ $("dlg").innerHTML=html+'<button class="btn" id="dOk" style="width:100%;margin-top:14px">OK</button>';
+ $("dlgOv").classList.add("on"); $("dOk").onclick=function(){$("dlgOv").classList.remove("on");};
+}
 $("meals").addEventListener("click",function(e){
  var b=e.target.closest("button"); if(!b) return;
  var a=b.dataset.a, m=b.dataset.m, i=+b.dataset.i;
@@ -882,7 +930,7 @@ $("clearDay").onclick=function(){
   var T=dayTotals(), any=MEALS.some(function(m){return S.day.meals[m.id].length;});
   if(any){
    var done=FOOD_HABITS.concat(LIFE_HABITS).filter(function(h){return habitOn(h);}).length;
-   S.history.unshift({date:S.day.date,p:Math.round(T.p),c:Math.round(T.c),fb:Math.round(T.fb),kcal:Math.round(T.kcal),goal:S.set.protein,habits:done,of:FOOD_HABITS.length+LIFE_HABITS.length});
+   S.history.unshift({steps:S.day.steps||0,dens:density().score,date:S.day.date,p:Math.round(T.p),c:Math.round(T.c),fb:Math.round(T.fb),kcal:Math.round(T.kcal),goal:S.set.protein,habits:done,of:FOOD_HABITS.length+LIFE_HABITS.length});
    S.history=S.history.slice(0,30);
   }
   S.day=blankDay(); save(); renderAll(); toast("Fresh day. You've got this");
@@ -992,6 +1040,8 @@ function renderGuide(){
  '<h2 class="sec-title">Important adjustments</h2><div class="card"><ul class="clean">'+
  '<li>Hand portions are a starting guide. Use a kitchen scale occasionally.</li><li>Do not make every meal low-fat. Just avoid stacking several concentrated fat sources.</li><li>You do not need to cut out fruit or all starch.</li><li>Choose vegetables according to your digestive tolerance.</li><li>Do not force a calorie deficit by skipping meals.</li><li>Hand portions do not automatically reach your protein goal. The ring on Today shows your real total.</li></ul>'+
  '<p style="margin:10px 0 0"><b>Watch out for:</b> too many choices without portion rules, accidentally combining several carb and fat tiles, or treating snacks as unlimited because they are healthy.</p></div>'+
+ '<h2 class="sec-title">5 pillars of fat loss</h2><p class="sub">Nail the basics first. All 5 are on your Today card.</p><div class="card">'+
+ [["Calories","Stay around your FatSecret calorie target. Set it with the ⚙ button."],["Protein","Reach your protein goal ("+S.set.protein+" g). Start every meal with a RED tile."],["Fibre","Aim for your fibre target ("+S.set.fibre+" g) with green tiles, berries, seeds, beans and lentils."],["Nutrient density","At least 4 green fists, 4 different vegetables or fruits, and no more than 2 extras a day."],["Steps","Type today's steps from your Galaxy Watch. Set your goal with the ⚙ button."]].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px"><b>'+t[0]+'</b><br><span class="muted">'+t[1]+'</span></div></div>';}).join("")+'</div>'+
  '<h2 class="sec-title">6 points to start losing weight</h2><div class="card">'+
  ["Strength training program","Prioritise protein throughout the day (at least "+S.set.protein+" g)","Increase overall daily movement","One HIIT session per week","Reduce or eliminate alcohol","Prioritise sleep"].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px">'+t+'</div></div>';}).join("")+'</div>'+
  '<h2 class="sec-title">Foods for dry eyes</h2><div class="card">'+
@@ -1018,6 +1068,7 @@ function autoState(key){
  if(key==="veg") return mealCalc(M.lunch).g>=1 && mealCalc(M.dinner).g>=1;
  if(key==="carb"){ var any=MEALS.some(function(m){return M[m.id].length;}); return any && MEALS.every(function(m){return mealCalc(M[m.id]).y<=1;}) && dayTotals().c<=S.set.carbs; }
  if(key==="protein") return dayTotals().p>=S.set.protein;
+ if(key==="steps") return !!(S.set.steps && (S.day.steps||0)>=S.set.steps);
  return false;
 }
 function habitOn(h){
@@ -1065,9 +1116,15 @@ $("setBtn").onclick=function(){
   '<p class="tiny muted" style="margin:4px 0 0">25 g a day is the adult adequate intake set by the European Food Safety Authority (EFSA).</p>'+
   '<label class="tiny muted" style="display:block;margin-top:10px">Daily carb limit, total carbs (g)</label><input id="sC" type="number" inputmode="numeric" min="20" max="300" value="'+st.carbs+'">'+
   '<p class="tiny muted" style="margin:4px 0 0">There is no single official low-carb number. Choose a limit that suits you, and check with your doctor if you take diabetes medication.</p>'+
+  '<label class="tiny muted" style="display:block;margin-top:10px">Daily calorie target (kcal)</label><input id="sK" type="number" inputmode="numeric" min="800" max="4000" value="'+(st.kcal||"")+'" placeholder="Type your FatSecret goal">'+
+  '<p class="tiny muted" style="margin:4px 0 0">Use the daily calorie goal from FatSecret. Leave empty for no target.</p>'+
+  '<label class="tiny muted" style="display:block;margin-top:10px">Daily step goal</label><input id="sS" type="number" inputmode="numeric" min="1000" max="40000" value="'+(st.steps||"")+'" placeholder="e.g. your Samsung Health goal">'+
+  '<p class="tiny muted" style="margin:4px 0 0">Use the step goal from your Galaxy Watch. Leave empty for no goal.</p>'+
   '<button class="btn red small" id="resetAll" style="margin-top:14px;width:100%">Reset app (delete everything)</button>',function(){
-  var p=+$("sP").value, f=+$("sF").value, c=+$("sC").value;
+  var p=+$("sP").value, f=+$("sF").value, c=+$("sC").value, kv=$("sK").value.trim(), sv=$("sS").value.trim();
   if(p>=40&&p<=250) st.protein=p; if(f>=10&&f<=60) st.fibre=f; if(c>=20&&c<=300) st.carbs=c;
+  if(kv===""){ delete st.kcal; } else if(+kv>=800&&+kv<=4000){ st.kcal=Math.round(+kv); }
+  if(sv===""){ delete st.steps; } else if(+sv>=1000&&+sv<=40000){ st.steps=Math.round(+sv); }
   save(); renderAll(); toast("Targets saved");
  },"Save");
  $("resetAll").onclick=function(){
