@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Portion Plan</title>
+<meta name="theme-color" content="#fbfbf8">
+<style>
+:root{
+  --bg:#fbfbf8; --card:#ffffff; --ink:#1d1d1f; --soft:#5f6368; --line:#e6e6e1; --chip:#f2f2ee;
+  --g-bg:#e4f2e3; --g-ink:#2e6b34; --g-dot:#3f8f47;
+  --r-bg:#fbe5e5; --r-ink:#a3343a; --r-dot:#cc4b52;
+  --y-bg:#fdf1d4; --y-ink:#8a6412; --y-dot:#d19a1f;
+  --b-bg:#e3edfb; --b-ink:#2f5b94; --b-dot:#3f73b8;
+  --p-bg:#efe5f7; --p-ink:#6b4592; --p-dot:#8a5cb8;
+  --ok:#2e7d4f; --warn:#b4541a; --info:#2f5b94;
+  --radius:18px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04);
+}
+body.dark{
+  --bg:#17181a; --card:#212226; --ink:#f1f1f1; --soft:#a9adb3; --line:#33353a; --chip:#2a2c30;
+  --g-bg:#1f3322; --g-ink:#9bd6a0; --r-bg:#3a2224; --r-ink:#f2a2a6; --y-bg:#3a3020; --y-ink:#f0cf86;
+  --b-bg:#1f2b3d; --b-ink:#a6c6f2; --p-bg:#2f2439; --p-ink:#d2b5ee;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Roboto,"Segoe UI",-apple-system,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45;padding-bottom:84px}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+h1,h2,h3{margin:0;line-height:1.2}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{display:grid;grid-template-columns:repeat(2,11px);gap:3px}
+.logo i{width:11px;height:11px;border-radius:3px;display:block}
+.brand h1{font-size:20px;font-weight:800;letter-spacing:-.2px}
+.brand small{display:block;color:var(--soft);font-size:12px;font-weight:500}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+.sec-title{font-size:22px;font-weight:800;margin:22px 0 4px}
+.sub{color:var(--soft);font-size:14px;margin:0 0 6px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.pill.g{background:var(--g-bg);color:var(--g-ink)} .pill.r{background:var(--r-bg);color:var(--r-ink)}
+.pill.y{background:var(--y-bg);color:var(--y-ink)} .pill.b{background:var(--b-bg);color:var(--b-ink)} .pill.p{background:var(--p-bg);color:var(--p-ink)}
+.btn{border:none;border-radius:14px;padding:12px 16px;font-weight:700;background:var(--g-bg);color:var(--g-ink)}
+.btn.ghost{background:var(--b-bg);color:var(--b-ink);border:none}
+.btn.red{background:var(--r-bg);color:var(--r-ink)}
+.btn.purple{background:var(--p-bg);color:var(--p-ink)}
+.btn.small{padding:8px 12px;font-size:14px;border-radius:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.muted{color:var(--soft)}
+.tiny{font-size:12px}
+
+/* Totals */
+.totals{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.ring{width:118px;height:118px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .lbl b{font-size:24px;font-weight:800}
+.ring .lbl span{font-size:12px;color:var(--soft)}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar .t{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.bar .t span{color:var(--soft);font-weight:500}
+.track{height:9px;border-radius:9px;background:var(--chip);overflow:hidden;margin-top:4px}
+.fill{height:100%;border-radius:9px;transition:width .3s}
+.kcal{font-size:13px;color:var(--soft);margin-top:2px}
+
+/* Meal */
+.meal h3{font-size:19px;font-weight:800;letter-spacing:.2px}
+.meal .aim{margin:6px 0 10px}
+.counters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ctr{font-size:13px;font-weight:700;border-radius:10px;padding:5px 9px;display:flex;gap:5px;align-items:center}
+.ctr.g{background:var(--g-bg);color:var(--g-ink)} .ctr.r{background:var(--r-bg);color:var(--r-ink)}
+.ctr.y{background:var(--y-bg);color:var(--y-ink)} .ctr.b{background:var(--b-bg);color:var(--b-ink)} .ctr.p{background:var(--p-bg);color:var(--p-ink)}
+.items{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.item{display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:14px}
+.item .strip{width:8px;height:100%;min-height:36px;border-radius:6px}
+.item.g{background:var(--g-bg)} .item.g .strip{background:var(--g-dot)} .item.g .nm{color:var(--g-ink)}
+.item.r{background:var(--r-bg)} .item.r .strip{background:var(--r-dot)} .item.r .nm{color:var(--r-ink)}
+.item.y{background:var(--y-bg)} .item.y .strip{background:var(--y-dot)} .item.y .nm{color:var(--y-ink)}
+.item.b{background:var(--b-bg)} .item.b .strip{background:var(--b-dot)} .item.b .nm{color:var(--b-ink)}
+.item.p{background:var(--p-bg)} .item.p .strip{background:var(--p-dot)} .item.p .nm{color:var(--p-ink)}
+.item .nm{font-weight:700;font-size:15px}
+.item .meta{font-size:12.5px;color:var(--soft)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:32px;height:32px;border-radius:10px;border:1px solid rgba(0,0,0,.08);background:var(--card);font-weight:800}
+.qty b{min-width:30px;text-align:center;font-size:14px}
+.msgs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.msg{font-size:13.5px;padding:8px 10px;border-radius:12px;background:var(--chip)}
+.msg.ok{color:var(--ok)} .msg.warn{color:var(--warn);background:#fff3ea} .msg.info{color:var(--info)}
+body.dark .msg.warn{background:#3a2a1f}
+.mealfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap}
+.mealsum{font-size:13px;color:var(--soft)}
+.empty{font-size:14px;color:var(--soft);padding:10px;border:1.5px dashed var(--line);border-radius:14px;text-align:center}
+
+/* Food tiles */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px}
+.tab.g{background:var(--g-bg);color:var(--g-ink);border-color:var(--g-bg)}
+.tab.r{background:var(--r-bg);color:var(--r-ink);border-color:var(--r-bg)}
+.tab.y{background:var(--y-bg);color:var(--y-ink);border-color:var(--y-bg)}
+.tab.b{background:var(--b-bg);color:var(--b-ink);border-color:var(--b-bg)}
+.tab.p{background:var(--p-bg);color:var(--p-ink);border-color:var(--p-bg)}
+.tab.on{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.tab.on.all{background:var(--ink);color:var(--bg);border-color:transparent;box-shadow:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:none;text-align:left;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:3px;position:relative;min-height:86px}
+.tile .more{display:none;flex-direction:column;gap:3px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.act{font-size:13px;font-weight:700;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.85);color:inherit}
+body.dark .act{background:rgba(0,0,0,.35)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.formgrid label,.flab{font-size:12px;color:var(--soft);display:block;margin:8px 0 3px}
+.cpick{display:flex;gap:6px;flex-wrap:wrap}
+.cpick button{border:2px solid transparent;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px}
+.cpick button.on{border-color:currentColor}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.chk input{width:auto}
+#dlg{max-height:90vh;overflow-y:auto}
+.tile.open .more{display:flex}
+.tile .info{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.8);display:grid;place-items:center;font-size:14px;font-weight:800;font-style:italic;font-family:Georgia,serif;color:#555}
+body.dark .tile .info{background:rgba(0,0,0,.35);color:#ddd}
+.tile.open .info{background:currentColor}
+.tile.open .info b{color:#fff}
+.tile.g{background:var(--g-bg)} .tile.g .tn,.tile.g .hp{color:var(--g-ink)}
+.tile.r{background:var(--r-bg)} .tile.r .tn,.tile.r .hp{color:var(--r-ink)}
+.tile.y{background:var(--y-bg)} .tile.y .tn,.tile.y .hp{color:var(--y-ink)}
+.tile.b{background:var(--b-bg)} .tile.b .tn,.tile.b .hp{color:var(--b-ink)}
+.tile.p{background:var(--p-bg)} .tile.p .tn,.tile.p .hp{color:var(--p-ink)}
+.tile .tn{font-weight:800;font-size:16px;line-height:1.2;padding-right:30px}
+#foodTiles .tile{cursor:default}
+.tile .hp{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:5px}
+.tile .hp svg{width:18px;height:18px;flex:0 0 auto}
+.tile .nut{font-size:12px;color:var(--soft);line-height:1.35}
+.tile .nut b{color:var(--ink);font-weight:700}
+.tile .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.tag{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.75);color:#444}
+body.dark .tag{background:rgba(0,0,0,.3);color:#ddd}
+.tile .plus{display:none;position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.85);place-items:center;font-weight:800;color:#333}
+body.dark .tile .plus{background:rgba(0,0,0,.35);color:#eee}
+.legend{display:flex;flex-direction:column;gap:10px}
+.leg{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center}
+.leg .sq{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:22px}
+.leg b{display:block;font-size:16px}
+.leg span{font-size:13.5px;color:var(--soft)}
+.groupnote{font-size:14px;margin:8px 0 12px}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800}
+
+/* Habits */
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:none}
+.check .box{width:26px;height:26px;border-radius:50%;border:2px solid #c9c9c4;flex:0 0 auto;display:grid;place-items:center;margin-top:1px}
+.check.on .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.check .tx{font-size:15.5px}
+.check .hint{display:block;font-size:12.5px;color:var(--soft)}
+.prog{height:8px;border-radius:8px;background:var(--chip);overflow:hidden;margin:10px 0 4px}
+.prog div{height:100%;background:var(--ok);transition:width .3s}
+.hist{display:flex;gap:6px;align-items:flex-end;height:110px;margin-top:10px}
+.hist .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--soft)}
+.hist .col div{width:100%;border-radius:6px 6px 3px 3px;background:var(--r-bg);min-height:4px}
+.hist .col div.hit{background:var(--r-dot)}
+
+/* Guide */
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hand{border-radius:16px;padding:12px;text-align:center}
+.hand svg{width:72px;height:72px}
+.hand b{display:block;font-size:16px;margin-top:4px}
+.hand span{font-size:13px;color:var(--soft);display:block}
+.tpl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tpl:last-child{border-bottom:none}
+.tpl .tt{font-size:15px}
+.dots{display:flex;gap:3px;margin-top:3px}
+.dots i{width:10px;height:10px;border-radius:3px;display:block}
+ul.clean{margin:6px 0;padding-left:20px} ul.clean li{margin:5px 0}
+.pillar{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:8px 0}
+.pillar .n{width:34px;height:34px;border-radius:10px;background:var(--chip);display:grid;place-items:center;font-weight:800}
+
+/* Bottom nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+nav.bottom button{border:none;background:none;padding:9px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--soft)}
+nav.bottom button svg{width:24px;height:24px}
+nav.bottom button.on{color:var(--ink)}
+.view{display:none} .view.on{display:block}
+
+/* Sheet / modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.overlay.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:88vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.sheet .sh-head{padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+.sheet .sh-body{overflow-y:auto;padding:12px 16px 24px}
+.sh-head .row{justify-content:space-between}
+.dialog{background:var(--card);width:calc(100% - 32px);max-width:420px;border-radius:20px;padding:18px;margin:auto}
+.overlay.center{align-items:center}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.foot{font-size:12px;color:var(--soft);text-align:center;margin:18px 0 8px}
+@media (min-width:560px){.tiles{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <div class="logo"><i style="background:var(--g-dot)"></i><i style="background:var(--r-dot)"></i><i style="background:var(--y-dot)"></i><i style="background:var(--b-dot)"></i></div>
+    <div><h1>My Portion Plan</h1><small id="todayLbl"></small></div>
+  </div>
+  <div class="row">
+    <button class="iconbtn" id="themeBtn" aria-label="Light or dark mode">☀︎</button>
+    <button class="iconbtn" id="setBtn" aria-label="Settings">⚙︎</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+<!-- TODAY -->
+<section class="view on" id="v-today">
+  <div class="card">
+    <div class="totals">
+      <div class="ring" id="ring"></div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="msgs" id="dayMsgs"></div>
+  </div>
+  <div id="meals"></div>
+  <div class="card">
+    <h3 style="font-size:18px;font-weight:800">End of the day</h3>
+    <p class="sub">Log in FatSecret, tick your habits, then clear the day. Your totals are saved to your history.</p>
+    <div class="grid2">
+      <button class="btn ghost" id="copyDay">My day for FatSecret</button>
+      <button class="btn red" id="clearDay">Clear the day</button>
+    </div>
+    <button class="btn purple small" id="loadExample" style="margin-top:10px;width:100%">Load the example day</button>
+  </div>
+</section>
+
+<!-- FOODS -->
+<section class="view" id="v-foods">
+  <h2 class="sec-title">Food tiles</h2>
+  <p class="sub">Every food: hand portion, grams, kcal, protein, carbs, fibre and fat per portion. Tap a tile to see carbs, fibre and fat, and to edit, delete or hide it. To add food, use “+ Add food” on the Today tab.</p>
+  <button class="btn" id="addMyFood" style="width:100%;margin:6px 0">+ Add my own food</button>
+  <input id="foodSearch" placeholder="Search foods, e.g. chicken" style="margin:8px 0">
+  <div class="tabs" id="foodTabs"></div>
+  <div id="foodNote" class="groupnote"></div>
+  <div class="tiles" id="foodTiles"></div>
+  <button class="btn ghost small" id="toggleHidden" style="width:100%;margin-top:14px;display:none"></button>
+  <p class="foot">Values per portion are calculated from USDA FoodData Central per-100 g values and rounded. Brands and cooking change them, so FatSecret and the pack label are your final check.</p>
+</section>
+
+<!-- GUIDE -->
+<section class="view" id="v-guide"></section>
+
+<!-- HABITS -->
+<section class="view" id="v-habits">
+  <h2 class="sec-title">Daily habits</h2>
+  <p class="sub">Check your choices at the end of each day.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="font-size:17px;font-weight:800">Food selection checklist</h3><span class="pill b" id="foodHabCount"></span></div>
+    <div class="prog"><div id="foodHabProg"></div></div>
+    <div id="foodHabits"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="font-size:17px;font-weight:800">My 6 weight-loss points</h3><span class="pill g" id="lifeHabCount"></span></div>
+    <div class="prog"><div id="lifeHabProg"></div></div>
+    <div id="lifeHabits"></div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:17px;font-weight:800">Protein history</h3>
+    <p class="sub">Last 14 cleared days. Dark bars reached your protein goal.</p>
+    <div class="hist" id="hist"></div>
+    <div id="histList" class="tiny muted" style="margin-top:10px"></div>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottom"><div class="wrap">
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h9"/></svg>Today</button>
+  <button data-v="foods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Foods</button>
+  <button data-v="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h6"/></svg>Guide</button>
+  <button data-v="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Habits</button>
+</div></nav>
+
+<!-- Food picker sheet -->
+<div class="overlay" id="pickOv">
+  <div class="sheet">
+    <div class="sh-head">
+      <div class="row"><h3 id="pickTitle" style="font-size:18px;font-weight:800"></h3><button class="iconbtn" id="pickClose">Done</button></div>
+      <p class="sub" id="pickAim" style="margin-top:6px"></p>
+      <input id="pickSearch" placeholder="Search foods">
+      <div class="tabs" id="pickTabs" style="margin-top:8px"></div>
+    </div>
+    <div class="sh-body">
+      <div id="pickFavs"></div>
+      <div class="tiles" id="pickTiles"></div>
+      <button class="btn ghost" id="pickOwn" style="width:100%;margin-top:14px">Can't find it? + Add my own food</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog -->
+<div class="overlay center" id="dlgOv"><div class="dialog" id="dlg"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- FOOD DATA ----------
+ Per portion. c = total carbohydrate, fb = fibre, f = fat (all g).
+ Calculated from USDA FoodData Central per-100 g values, rounded.
+ hand: palm | fist | cup | thumb | other.  t = tiles this portion counts as.
+ fatty = protein that already contains fat.  fruit = counts as fruit.  label = check pack label. */
+var FOODS = [
+ // GREEN
+ {id:"broc",g:"g",n:"Broccoli",hand:"fist",hp:"1 fist",w:"90 g raw",kcal:31,p:2.5,c:6.0,fb:2.4,f:0.3},
+ {id:"caul",g:"g",n:"Cauliflower",hand:"fist",hp:"1 fist",w:"100 g raw",kcal:25,p:1.9,c:5.0,fb:2.0,f:0.3},
+ {id:"cauri",g:"g",n:"Cauliflower rice or mash",hand:"fist",hp:"1 fist",w:"100 g cooked",kcal:23,p:1.8,c:4.1,fb:2.3,f:0.5,note:"Low-carb swap for rice or potato"},
+ {id:"spin",g:"g",n:"Spinach",hand:"fist",hp:"1 fist",w:"30 g raw",kcal:7,p:0.9,c:1.1,fb:0.7,f:0.1,note:"Use 1-2 fists, it wilts down"},
+ {id:"cabb",g:"g",n:"Cabbage",hand:"fist",hp:"1 fist",w:"90 g raw",kcal:23,p:1.2,c:5.2,fb:2.3,f:0.1},
+ {id:"zucc",g:"g",n:"Zucchini (baby marrow)",hand:"fist",hp:"1 fist",w:"110 g raw",kcal:19,p:1.3,c:3.4,fb:1.1,f:0.4},
+ {id:"cuke",g:"g",n:"Cucumber",hand:"fist",hp:"1 fist",w:"100 g",kcal:15,p:0.7,c:3.6,fb:0.5,f:0.1},
+ {id:"lett",g:"g",n:"Lettuce",hand:"fist",hp:"1 fist",w:"50 g",kcal:9,p:0.6,c:1.7,fb:1.1,f:0.2},
+ {id:"salad",g:"g",n:"Side salad (lettuce + cucumber)",hand:"fist",hp:"2 fists",w:"100 g",kcal:17,p:1.0,c:3.5,fb:1.3,f:0.2,t:2},
+ {id:"gbean",g:"g",n:"Green beans",hand:"fist",hp:"1 fist",w:"100 g",kcal:31,p:1.8,c:7.0,fb:2.7,f:0.2},
+ {id:"mush",g:"g",n:"Mushrooms",hand:"fist",hp:"1 fist",w:"70 g raw",kcal:15,p:2.2,c:2.3,fb:0.7,f:0.2},
+ {id:"aspa",g:"g",n:"Asparagus",hand:"fist",hp:"1 fist",w:"100 g",kcal:20,p:2.2,c:3.9,fb:2.1,f:0.1},
+ {id:"cele",g:"g",n:"Celery",hand:"fist",hp:"1 fist",w:"100 g",kcal:16,p:0.7,c:3.0,fb:1.6,f:0.2},
+ {id:"pepp",g:"g",n:"Bell peppers",hand:"fist",hp:"1 fist",w:"100 g",kcal:31,p:1.0,c:6.0,fb:2.1,f:0.3},
+ {id:"toma",g:"g",n:"Tomatoes",hand:"fist",hp:"1 fist",w:"120 g",kcal:22,p:1.1,c:4.7,fb:1.4,f:0.2},
+ {id:"aube",g:"g",n:"Aubergine (brinjal)",hand:"fist",hp:"1 fist",w:"80 g raw",kcal:20,p:0.8,c:4.7,fb:2.4,f:0.1},
+ {id:"radi",g:"g",n:"Radishes",hand:"fist",hp:"1 fist",w:"100 g",kcal:16,p:0.7,c:3.4,fb:1.6,f:0.1},
+ {id:"brus",g:"g",n:"Brussels sprouts",hand:"fist",hp:"1 fist",w:"90 g raw",kcal:39,p:3.1,c:8.1,fb:3.4,f:0.3},
+ {id:"okra",g:"g",n:"Okra",hand:"fist",hp:"1 fist",w:"100 g",kcal:33,p:1.9,c:7.5,fb:3.2,f:0.2},
+ // RED
+ {id:"chkb",g:"r",n:"Chicken breast",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:165,p:31,c:0,fb:0,f:3.6},
+ {id:"chkt",g:"r",n:"Chicken thighs (no skin)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:209,p:26,c:0,fb:0,f:10.9,fatty:1},
+ {id:"turk",g:"r",n:"Turkey breast",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:147,p:30,c:0,fb:0,f:2.1},
+ {id:"beef",g:"r",n:"Lean beef steak (fat trimmed)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:190,p:29,c:0,fb:0,f:8},
+ {id:"mince",g:"r",n:"Lean mince (90% lean)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:217,p:26,c:0,fb:0,f:11.8},
+ {id:"meatb",g:"r",n:"Meatballs (home-made, lean)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:220,p:24,c:4,fb:0.3,f:11,note:"Depends on your recipe"},
+ {id:"burg",g:"r",n:"Beef burger patty (85% lean)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:250,p:26,c:0,fb:0,f:15,fatty:1},
+ {id:"porkc",g:"r",n:"Pork chops (lean)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:200,p:29,c:0,fb:0,f:8},
+ {id:"porkf",g:"r",n:"Pork fillet",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:143,p:26,c:0,fb:0,f:3.5},
+ {id:"lamb",g:"r",n:"Lamb chops",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:294,p:25,c:0,fb:0,f:21,fatty:1},
+ {id:"boer",g:"r",n:"Boerewors",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:280,p:15,c:2,fb:0,f:23,fatty:1,label:1,note:"Varies a lot by butcher, check the label"},
+ {id:"tuna",g:"r",n:"Tuna in water (drained)",hand:"palm",hp:"1 palm",w:"100 g",kcal:116,p:26,c:0,fb:0,f:0.8},
+ {id:"fish",g:"r",n:"White fish (hake, cod)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:105,p:23,c:0,fb:0,f:0.9},
+ {id:"salm",g:"r",n:"Salmon",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:206,p:22,c:0,fb:0,f:12,fatty:1},
+ {id:"praw",g:"r",n:"Prawns",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:99,p:24,c:0.2,fb:0,f:0.3},
+ {id:"eggs",g:"r",n:"Whole eggs",hand:"other",hp:"2 large eggs",w:"100 g",kcal:143,p:12.6,c:0.7,fb:0,f:9.5,note:"Use 1.5 for 3 eggs"},
+ {id:"tofu",g:"r",n:"Tofu (firm)",hand:"palm",hp:"1 palm",w:"100 g",kcal:144,p:17.3,c:2.8,fb:2.3,f:8.7},
+ {id:"gyog",g:"r",n:"Plain Greek yoghurt (fat-free)",hand:"fist",hp:"1 fist-sized bowl",w:"150 g",kcal:89,p:15.5,c:5.4,fb:0,f:0.6,note:"Check the label for added sugar"},
+ {id:"cott",g:"r",n:"Cottage cheese (low-fat)",hand:"fist",hp:"1 fist-sized bowl",w:"150 g",kcal:126,p:16.5,c:6.5,fb:0,f:3.5},
+ {id:"whey",g:"r",n:"Whey protein",hand:"other",hp:"1 scoop",w:"30 g",kcal:120,p:24,c:3,fb:0,f:1.5,label:1,note:"Use your tub's label values"},
+ {id:"chee",g:"r",n:"Cheese (cheddar)",hand:"other",hp:"2 fingers",w:"30 g",kcal:121,p:7.5,c:0.4,fb:0,f:10,fatty:1,note:"Counts as protein AND fat"},
+ {id:"edam",g:"r",n:"Edamame (shelled)",hand:"cup",hp:"1 cupped hand",w:"75 g cooked",kcal:91,p:8.9,c:6.7,fb:3.9,f:3.9,note:"Count its carbs too"},
+ // YELLOW
+ {id:"butt",g:"y",n:"Butternut",hand:"cup",hp:"1 cupped hand",w:"100 g cooked",kcal:40,p:0.9,c:10.5,fb:3.2,f:0.1,note:"Lowest-carb choice here"},
+ {id:"swpo",g:"y",n:"Sweet potato",hand:"cup",hp:"1 cupped hand",w:"100 g baked",kcal:90,p:2.0,c:20.7,fb:3.3,f:0.2},
+ {id:"pota",g:"y",n:"Potato (with skin)",hand:"cup",hp:"1 cupped hand",w:"100 g boiled",kcal:87,p:1.9,c:20.1,fb:1.8,f:0.1},
+ {id:"rice",g:"y",n:"White rice",hand:"cup",hp:"1 cupped hand",w:"80 g cooked",kcal:104,p:2.2,c:22.6,fb:0.3,f:0.2},
+ {id:"brice",g:"y",n:"Brown rice",hand:"cup",hp:"1 cupped hand",w:"80 g cooked",kcal:98,p:2.2,c:20.5,fb:1.3,f:0.8},
+ {id:"pasta",g:"y",n:"Pasta",hand:"cup",hp:"1 cupped hand",w:"70 g cooked",kcal:111,p:4.1,c:21.6,fb:1.3,f:0.6},
+ {id:"quin",g:"y",n:"Quinoa",hand:"cup",hp:"1 cupped hand",w:"90 g cooked",kcal:108,p:4.0,c:19.2,fb:2.5,f:1.7},
+ {id:"oats",g:"y",n:"Rolled oats",hand:"cup",hp:"1 cupped hand cooked",w:"30 g dry",kcal:117,p:5.1,c:19.9,fb:3.2,f:2.0},
+ {id:"corn",g:"y",n:"Corn kernels",hand:"cup",hp:"1/2 cupped hand",w:"40 g cooked",kcal:38,p:1.4,c:8.4,fb:1.0,f:0.6},
+ {id:"wbread",g:"y",n:"Wholegrain bread",hand:"other",hp:"1 slice",w:"32 g",kcal:81,p:4.0,c:13.8,fb:1.9,f:1.1,label:1,note:"Slices vary, check the label"},
+ {id:"rye",g:"y",n:"Rye bread",hand:"other",hp:"1 slice",w:"32 g",kcal:83,p:2.7,c:15.4,fb:1.9,f:1.1,label:1},
+ {id:"beans",g:"y",n:"Beans (black or kidney)",hand:"cup",hp:"1/2 cupped hand",w:"50 g cooked",kcal:66,p:4.5,c:11.9,fb:4.4,f:0.3,note:"Carb + some protein"},
+ {id:"lent",g:"y",n:"Lentils",hand:"cup",hp:"1/2 cupped hand",w:"50 g cooked",kcal:58,p:4.5,c:10.1,fb:4.0,f:0.2,note:"Carb + some protein"},
+ {id:"chick",g:"y",n:"Chickpeas",hand:"cup",hp:"1/2 cupped hand",w:"50 g cooked",kcal:82,p:4.5,c:13.7,fb:3.8,f:1.3,note:"Carb + some protein"},
+ // BLUE
+ {id:"avo",g:"b",n:"Avocado",hand:"other",hp:"1/4 fruit",w:"50 g",kcal:80,p:1.0,c:4.3,fb:3.4,f:7.4},
+ {id:"oil",g:"b",n:"Olive oil",hand:"thumb",hp:"1 thumb (1 tbsp)",w:"15 ml",kcal:119,p:0,c:0,fb:0,f:13.5},
+ {id:"butr",g:"b",n:"Butter",hand:"thumb",hp:"1 thumb (1 tbsp)",w:"14 g",kcal:100,p:0.1,c:0,fb:0,f:11.4},
+ {id:"alm",g:"b",n:"Almonds",hand:"other",hp:"Small handful (~16)",w:"20 g",kcal:116,p:4.2,c:4.3,fb:2.5,f:10.0},
+ {id:"waln",g:"b",n:"Walnuts",hand:"other",hp:"Small handful",w:"20 g",kcal:131,p:3.0,c:2.7,fb:1.3,f:13.0},
+ {id:"pb",g:"b",n:"Peanut butter",hand:"thumb",hp:"1 thumb (1 tbsp)",w:"16 g",kcal:95,p:4.0,c:3.2,fb:1.0,f:8.1},
+ {id:"pump",g:"b",n:"Pumpkin seeds",hand:"thumb",hp:"1 thumb (1 tbsp)",w:"10 g",kcal:56,p:3.0,c:1.1,fb:0.6,f:4.9},
+ {id:"chia",g:"b",n:"Chia seeds",hand:"thumb",hp:"1 thumb (1 tbsp)",w:"12 g",kcal:58,p:2.0,c:5.1,fb:4.1,f:3.7,note:"Fibre booster"},
+ {id:"flax",g:"b",n:"Ground flaxseed",hand:"thumb",hp:"1 thumb (1 tbsp)",w:"7 g",kcal:37,p:1.3,c:2.0,fb:1.9,f:3.0,note:"Fibre booster"},
+ {id:"oliv",g:"b",n:"Olives",hand:"other",hp:"10 small",w:"30 g",kcal:35,p:0.2,c:1.8,fb:1.0,f:3.3},
+ {id:"mayo",g:"b",n:"Mayonnaise",hand:"thumb",hp:"1 thumb (1 tbsp)",w:"14 g",kcal:95,p:0.1,c:0.1,fb:0,f:10.3},
+ {id:"dres",g:"b",n:"Oil-based salad dressing",hand:"thumb",hp:"1 thumb (1 tbsp)",w:"15 ml",kcal:70,p:0,c:0.4,fb:0,f:7.8,label:1,note:"Varies, check the label"},
+ // PURPLE
+ {id:"straw",g:"p",n:"Strawberries",hand:"fist",hp:"1 fist",w:"150 g",kcal:48,p:1.0,c:11.5,fb:3.0,f:0.5,fruit:1},
+ {id:"blue",g:"p",n:"Blueberries",hand:"fist",hp:"1/2 fist",w:"75 g",kcal:43,p:0.5,c:10.9,fb:1.8,f:0.2,fruit:1},
+ {id:"rasp",g:"p",n:"Raspberries",hand:"fist",hp:"1 fist",w:"125 g",kcal:65,p:1.5,c:14.9,fb:8.1,f:0.8,fruit:1,note:"Highest-fibre fruit here"},
+ {id:"apple",g:"p",n:"Apple",hand:"other",hp:"1 small",w:"150 g",kcal:78,p:0.4,c:20.7,fb:3.6,f:0.3,fruit:1},
+ {id:"orang",g:"p",n:"Orange",hand:"other",hp:"1 medium",w:"130 g",kcal:61,p:1.2,c:15.3,fb:3.1,f:0.2,fruit:1},
+ {id:"pear",g:"p",n:"Pear",hand:"other",hp:"1 small",w:"150 g",kcal:86,p:0.5,c:22.8,fb:4.7,f:0.2,fruit:1},
+ {id:"kiwi",g:"p",n:"Kiwi",hand:"other",hp:"1 fruit",w:"75 g",kcal:46,p:0.8,c:11.0,fb:2.3,f:0.4,fruit:1},
+ {id:"pine",g:"p",n:"Pineapple",hand:"fist",hp:"1/2 fist",w:"80 g",kcal:40,p:0.4,c:10.5,fb:1.1,f:0.1,fruit:1},
+ {id:"bana",g:"p",n:"Banana",hand:"other",hp:"1/2 small",w:"50 g",kcal:45,p:0.6,c:11.4,fb:1.3,f:0.2,fruit:1},
+ {id:"pyog",g:"p",n:"Plain yoghurt (low-fat)",hand:"fist",hp:"1 fist",w:"150 g",kcal:95,p:8.0,c:10.5,fb:0,f:2.4,note:"Check the label for added sugar"},
+ {id:"choc",g:"p",n:"Dark chocolate (70-85%)",hand:"other",hp:"2 small squares",w:"10 g",kcal:60,p:0.8,c:4.6,fb:1.1,f:4.3},
+ {id:"jelly",g:"p",n:"Sugar-free jelly",hand:"other",hp:"1 serving",w:"1 pot",kcal:10,p:1,c:0,fb:0,f:0,label:1,note:"Use the pack label"},
+ {"id": "onion", "g": "g", "n": "Onion", "hand": "fist", "hp": "1/2 fist", "w": "50 g raw", "kcal": 20, "p": 0.6, "c": 4.7, "fb": 0.8, "f": 0.1},
+ {"id": "carr", "g": "g", "n": "Carrots", "hand": "fist", "hp": "1 fist", "w": "80 g raw", "kcal": 33, "p": 0.7, "c": 7.7, "fb": 2.2, "f": 0.2},
+ {"id": "kale", "g": "g", "n": "Kale", "hand": "fist", "hp": "1 fist", "w": "40 g raw", "kcal": 14, "p": 1.2, "c": 1.8, "fb": 1.6, "f": 0.6},
+ {"id": "beet", "g": "g", "n": "Beetroot", "hand": "fist", "hp": "1 fist", "w": "80 g cooked", "kcal": 35, "p": 1.4, "c": 8, "fb": 1.6, "f": 0.2, "note": "Sweeter than most green tiles"},
+ {"id": "pumpk", "g": "g", "n": "Pumpkin", "hand": "fist", "hp": "1 fist", "w": "100 g cooked", "kcal": 20, "p": 0.7, "c": 4.9, "fb": 1.1, "f": 0.1},
+ {"id": "rock", "g": "g", "n": "Rocket", "hand": "fist", "hp": "1 fist", "w": "20 g", "kcal": 5, "p": 0.5, "c": 0.7, "fb": 0.3, "f": 0.1},
+ {"id": "snow", "g": "g", "n": "Mange tout / snow peas", "hand": "fist", "hp": "1 fist", "w": "100 g", "kcal": 42, "p": 2.8, "c": 7.6, "fb": 2.6, "f": 0.2},
+ {"id": "bokc", "g": "g", "n": "Bok choy", "hand": "fist", "hp": "1 fist", "w": "70 g raw", "kcal": 9, "p": 1, "c": 1.5, "fb": 0.7, "f": 0.1},
+ {"id": "saur", "g": "g", "n": "Sauerkraut", "hand": "fist", "hp": "1/2 fist", "w": "70 g", "kcal": 13, "p": 0.6, "c": 3, "fb": 2, "f": 0.1},
+ {"id": "chak", "g": "g", "n": "Chakalaka", "hand": "fist", "hp": "1/2 fist", "w": "60 g", "kcal": 45, "p": 1.5, "c": 7, "fb": 2, "f": 1.2, "label": 1, "note": "Estimate, recipes and brands vary - check FatSecret"},
+ {"id": "bacon", "g": "r", "n": "Bacon", "hand": "other", "hp": "2 rashers", "w": "20 g cooked", "kcal": 108, "p": 7.4, "c": 0.3, "fb": 0, "f": 8.4, "fatty": 1},
+ {"id": "ham", "g": "r", "n": "Ham, sliced (lean)", "hand": "other", "hp": "2 slices", "w": "50 g", "kcal": 60, "p": 9, "c": 1, "fb": 0, "f": 2, "label": 1, "note": "Brands vary, check the label"},
+ {"id": "sard", "g": "r", "n": "Sardines in oil (drained)", "hand": "palm", "hp": "1 palm", "w": "100 g", "kcal": 208, "p": 24.6, "c": 0, "fb": 0, "f": 11.5, "fatty": 1},
+ {"id": "pilch", "g": "r", "n": "Pilchards in tomato sauce", "hand": "palm", "hp": "1 palm", "w": "100 g", "kcal": 185, "p": 20.9, "c": 0.7, "fb": 0, "f": 10.5, "fatty": 1, "label": 1},
+ {"id": "mack", "g": "r", "n": "Mackerel", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "kcal": 262, "p": 23.9, "c": 0, "fb": 0, "f": 17.8, "fatty": 1},
+ {"id": "trout", "g": "r", "n": "Trout", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "kcal": 168, "p": 23.8, "c": 0, "fb": 0, "f": 7.4},
+ {"id": "smsal", "g": "r", "n": "Smoked salmon", "hand": "other", "hp": "2 slices", "w": "50 g", "kcal": 58, "p": 9.2, "c": 0, "fb": 0, "f": 2.1},
+ {"id": "muss", "g": "r", "n": "Mussels", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "kcal": 172, "p": 23.8, "c": 7.4, "fb": 0, "f": 4.5},
+ {"id": "chliv", "g": "r", "n": "Chicken livers", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "kcal": 167, "p": 24.5, "c": 0.9, "fb": 0, "f": 6.5},
+ {"id": "bliv", "g": "r", "n": "Beef liver", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "kcal": 175, "p": 26.5, "c": 5.1, "fb": 0, "f": 4.7},
+ {"id": "rotis", "g": "r", "n": "Rotisserie chicken (with skin)", "hand": "palm", "hp": "1 palm", "w": "100 g", "kcal": 239, "p": 27.3, "c": 0, "fb": 0, "f": 13.6, "fatty": 1},
+ {"id": "wings", "g": "r", "n": "Chicken wings (with skin)", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "kcal": 290, "p": 26.9, "c": 0, "fb": 0, "f": 19.5, "fatty": 1},
+ {"id": "ostr", "g": "r", "n": "Ostrich fillet", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "kcal": 155, "p": 29, "c": 0, "fb": 0, "f": 3.7, "label": 1, "note": "Check the pack label"},
+ {"id": "bilt", "g": "r", "n": "Biltong (beef)", "hand": "other", "hp": "Small handful", "w": "30 g", "kcal": 81, "p": 16.5, "c": 0.6, "fb": 0, "f": 1.2, "label": 1, "note": "Fat varies a lot, check the label"},
+ {"id": "droe", "g": "r", "n": "Droëwors", "hand": "other", "hp": "Small handful", "w": "30 g", "kcal": 144, "p": 11.4, "c": 0.6, "fb": 0, "f": 10.8, "fatty": 1, "label": 1, "note": "Estimate, recipes and brands vary - check FatSecret"},
+ {"id": "saus", "g": "r", "n": "Pork sausages", "hand": "other", "hp": "2 thin sausages", "w": "100 g cooked", "kcal": 300, "p": 14, "c": 2, "fb": 0, "f": 26, "fatty": 1, "label": 1, "note": "Brands vary, check the label"},
+ {"id": "ewhite", "g": "r", "n": "Egg whites", "hand": "other", "hp": "3 egg whites", "w": "100 g", "kcal": 52, "p": 10.9, "c": 0.7, "fb": 0, "f": 0.2},
+ {"id": "skyr", "g": "r", "n": "High-protein yoghurt / skyr", "hand": "fist", "hp": "1 fist-sized bowl", "w": "150 g", "kcal": 95, "p": 16.5, "c": 6, "fb": 0, "f": 0.3, "label": 1, "note": "Use your tub's label"},
+ {"id": "moz", "g": "r", "n": "Mozzarella (part-skim)", "hand": "other", "hp": "2 fingers", "w": "30 g", "kcal": 76, "p": 7.3, "c": 0.8, "fb": 0, "f": 4.8, "fatty": 1},
+ {"id": "feta", "g": "r", "n": "Feta", "hand": "other", "hp": "2 fingers", "w": "30 g", "kcal": 79, "p": 4.3, "c": 1.2, "fb": 0, "f": 6.4, "fatty": 1, "note": "Counts as protein AND fat"},
+ {"id": "hall", "g": "r", "n": "Halloumi", "hand": "other", "hp": "2 fingers", "w": "30 g", "kcal": 96, "p": 6.3, "c": 0.6, "fb": 0, "f": 7.5, "fatty": 1, "label": 1, "note": "Counts as protein AND fat"},
+ {"id": "parm", "g": "r", "n": "Parmesan", "hand": "other", "hp": "1 thumb, grated", "w": "10 g", "kcal": 39, "p": 3.6, "c": 0.3, "fb": 0, "f": 2.6},
+ {"id": "pbar", "g": "r", "n": "Protein bar", "hand": "other", "hp": "1 bar", "w": "60 g", "kcal": 200, "p": 20, "c": 20, "fb": 3, "f": 7, "label": 1, "note": "Very different per brand, use the label"},
+ {"id": "peas", "g": "y", "n": "Green peas", "hand": "cup", "hp": "1 cupped hand", "w": "80 g cooked", "kcal": 67, "p": 4.3, "c": 12.5, "fb": 4.4, "f": 0.2},
+ {"id": "pap", "g": "y", "n": "Pap (stiff maize porridge)", "hand": "cup", "hp": "1 cupped hand", "w": "100 g cooked", "kcal": 110, "p": 2.5, "c": 24, "fb": 1, "f": 0.5, "label": 1, "note": "Estimate, recipes and brands vary - check FatSecret"},
+ {"id": "mielie", "g": "y", "n": "Mielie (corn on the cob)", "hand": "other", "hp": "1/2 cob", "w": "50 g kernels", "kcal": 48, "p": 1.7, "c": 10.5, "fb": 1.2, "f": 0.8},
+ {"id": "samp", "g": "y", "n": "Samp and beans", "hand": "cup", "hp": "1 cupped hand", "w": "100 g cooked", "kcal": 115, "p": 4, "c": 22, "fb": 4, "f": 0.8, "label": 1, "note": "Estimate, recipes and brands vary - check FatSecret"},
+ {"id": "wrap", "g": "y", "n": "Wholewheat wrap", "hand": "other", "hp": "1 wrap", "w": "40 g", "kcal": 120, "p": 3.2, "c": 19.2, "fb": 2.4, "f": 3.2, "label": 1, "note": "Sizes vary, check the label"},
+ {"id": "pita", "g": "y", "n": "Wholewheat pita", "hand": "other", "hp": "1/2 pita", "w": "32 g", "kcal": 85, "p": 3.1, "c": 17.6, "fb": 2.4, "f": 0.8},
+ {"id": "crisp", "g": "y", "n": "Rye crispbread / Provita", "hand": "other", "hp": "2 crispbreads", "w": "20 g", "kcal": 73, "p": 1.6, "c": 16.4, "fb": 3.3, "f": 0.3, "label": 1},
+ {"id": "rcake", "g": "y", "n": "Rice cakes", "hand": "other", "hp": "2 cakes", "w": "18 g", "kcal": 70, "p": 1.5, "c": 14.7, "fb": 0.8, "f": 0.5},
+ {"id": "cous", "g": "y", "n": "Couscous", "hand": "cup", "hp": "1 cupped hand", "w": "80 g cooked", "kcal": 90, "p": 3, "c": 18.6, "fb": 1.1, "f": 0.2},
+ {"id": "bulg", "g": "y", "n": "Bulgur wheat", "hand": "cup", "hp": "1 cupped hand", "w": "90 g cooked", "kcal": 75, "p": 2.8, "c": 16.7, "fb": 4, "f": 0.2, "note": "Fibre booster"},
+ {"id": "wwpas", "g": "y", "n": "Wholewheat pasta", "hand": "cup", "hp": "1 cupped hand", "w": "70 g cooked", "kcal": 104, "p": 4.2, "c": 21.1, "fb": 2.7, "f": 1.2},
+ {"id": "bbean", "g": "y", "n": "Baked beans in tomato sauce", "hand": "cup", "hp": "1/2 cupped hand", "w": "65 g", "kcal": 61, "p": 3.1, "c": 13.7, "fb": 2.7, "f": 0.3, "label": 1, "note": "Carb + some protein"},
+ {"id": "butbn", "g": "y", "n": "Butter beans", "hand": "cup", "hp": "1/2 cupped hand", "w": "50 g cooked", "kcal": 58, "p": 3.9, "c": 10.4, "fb": 3.5, "f": 0.2, "note": "Carb + some protein"},
+ {"id": "weet", "g": "y", "n": "Wheat biscuits (e.g. Weet-Bix)", "hand": "other", "hp": "2 biscuits", "w": "30 g", "kcal": 106, "p": 3.6, "c": 20.1, "fb": 3, "f": 0.4, "label": 1, "note": "Check the label"},
+ {"id": "musli", "g": "y", "n": "Muesli (no added sugar)", "hand": "cup", "hp": "1/2 cupped hand", "w": "30 g dry", "kcal": 108, "p": 3, "c": 18, "fb": 2.4, "f": 1.8, "label": 1, "note": "Brands vary, check the label"},
+ {"id": "popc", "g": "y", "n": "Popcorn (air-popped)", "hand": "fist", "hp": "2 fists", "w": "15 g", "kcal": 58, "p": 1.9, "c": 11.7, "fb": 2.2, "f": 0.7},
+ {"id": "bsoup", "g": "y", "n": "Butternut soup", "hand": "fist", "hp": "1 cup", "w": "250 ml", "kcal": 100, "p": 2, "c": 18, "fb": 3, "f": 2.5, "label": 1, "note": "Estimate, recipes and brands vary - check FatSecret"},
+ {"id": "cash", "g": "b", "n": "Cashews", "hand": "other", "hp": "Small handful", "w": "20 g", "kcal": 111, "p": 3.6, "c": 6, "fb": 0.7, "f": 8.8},
+ {"id": "maca", "g": "b", "n": "Macadamias", "hand": "other", "hp": "Small handful", "w": "15 g", "kcal": 108, "p": 1.2, "c": 2.1, "fb": 1.3, "f": 11.4},
+ {"id": "pecan", "g": "b", "n": "Pecans", "hand": "other", "hp": "Small handful", "w": "15 g", "kcal": 104, "p": 1.4, "c": 2.1, "fb": 1.4, "f": 10.8},
+ {"id": "pnut", "g": "b", "n": "Peanuts", "hand": "other", "hp": "Small handful", "w": "20 g", "kcal": 113, "p": 5.2, "c": 3.2, "fb": 1.7, "f": 9.8},
+ {"id": "sunf", "g": "b", "n": "Sunflower seeds", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "10 g", "kcal": 58, "p": 2.1, "c": 2, "fb": 0.9, "f": 5.2},
+ {"id": "tahi", "g": "b", "n": "Tahini", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "15 g", "kcal": 89, "p": 2.5, "c": 3.2, "fb": 1.4, "f": 8.1},
+ {"id": "almb", "g": "b", "n": "Almond butter", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "16 g", "kcal": 98, "p": 3.4, "c": 3, "fb": 1.6, "f": 8.9},
+ {"id": "coil", "g": "b", "n": "Coconut oil", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "14 g", "kcal": 121, "p": 0, "c": 0, "fb": 0, "f": 13.5},
+ {"id": "ghee", "g": "b", "n": "Ghee", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "13 g", "kcal": 117, "p": 0, "c": 0, "fb": 0, "f": 13},
+ {"id": "cream", "g": "b", "n": "Cream (whipping)", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "15 ml", "kcal": 51, "p": 0.4, "c": 0.4, "fb": 0, "f": 5.4},
+ {"id": "sourc", "g": "b", "n": "Sour cream", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "15 g", "kcal": 30, "p": 0.4, "c": 0.7, "fb": 0, "f": 2.9},
+ {"id": "crch", "g": "b", "n": "Cream cheese", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "15 g", "kcal": 52, "p": 0.9, "c": 0.8, "fb": 0, "f": 5.1},
+ {"id": "hum", "g": "b", "n": "Hummus", "hand": "thumb", "hp": "2 thumbs (2 tbsp)", "w": "30 g", "kcal": 50, "p": 2.4, "c": 4.3, "fb": 1.8, "f": 2.9, "label": 1},
+ {"id": "pest", "g": "b", "n": "Pesto", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "15 g", "kcal": 70, "p": 1, "c": 0.6, "fb": 0.3, "f": 7, "label": 1, "note": "Brands vary, check the label"},
+ {"id": "melon", "g": "p", "n": "Melon / spanspek", "hand": "fist", "hp": "1 fist", "w": "150 g", "kcal": 51, "p": 1.2, "c": 12.3, "fb": 1.4, "f": 0.3, "fruit": 1},
+ {"id": "wmel", "g": "p", "n": "Watermelon", "hand": "fist", "hp": "1 fist", "w": "150 g", "kcal": 45, "p": 0.9, "c": 11.4, "fb": 0.6, "f": 0.3, "fruit": 1},
+ {"id": "grape", "g": "p", "n": "Grapes", "hand": "fist", "hp": "1/2 fist", "w": "75 g", "kcal": 52, "p": 0.5, "c": 13.6, "fb": 0.7, "f": 0.2, "fruit": 1},
+ {"id": "mango", "g": "p", "n": "Mango", "hand": "fist", "hp": "1/2 fist", "w": "80 g", "kcal": 48, "p": 0.6, "c": 12, "fb": 1.3, "f": 0.3, "fruit": 1},
+ {"id": "naart", "g": "p", "n": "Naartjie / mandarin", "hand": "other", "hp": "1 fruit", "w": "90 g", "kcal": 48, "p": 0.7, "c": 12, "fb": 1.6, "f": 0.3, "fruit": 1},
+ {"id": "peach", "g": "p", "n": "Peach", "hand": "other", "hp": "1 medium", "w": "150 g", "kcal": 58, "p": 1.4, "c": 14.2, "fb": 2.2, "f": 0.4, "fruit": 1},
+ {"id": "plum", "g": "p", "n": "Plums", "hand": "other", "hp": "2 small", "w": "130 g", "kcal": 60, "p": 0.9, "c": 14.8, "fb": 1.8, "f": 0.4, "fruit": 1},
+ {"id": "papa", "g": "p", "n": "Papaya / pawpaw", "hand": "fist", "hp": "1 fist", "w": "140 g", "kcal": 60, "p": 0.7, "c": 15.1, "fb": 2.4, "f": 0.4, "fruit": 1},
+ {"id": "guava", "g": "p", "n": "Guava", "hand": "other", "hp": "1 fruit", "w": "55 g", "kcal": 37, "p": 1.4, "c": 7.9, "fb": 3, "f": 0.6, "fruit": 1},
+ {"id": "bberr", "g": "p", "n": "Blackberries", "hand": "fist", "hp": "1 fist", "w": "145 g", "kcal": 62, "p": 2, "c": 13.9, "fb": 7.7, "f": 0.7, "fruit": 1, "note": "Fibre booster"},
+ {"id": "cherr", "g": "p", "n": "Cherries", "hand": "fist", "hp": "1/2 fist", "w": "75 g", "kcal": 47, "p": 0.8, "c": 12, "fb": 1.6, "f": 0.2, "fruit": 1},
+ {"id": "pomeg", "g": "p", "n": "Pomegranate seeds", "hand": "fist", "hp": "1/2 fist", "w": "45 g", "kcal": 37, "p": 0.8, "c": 8.4, "fb": 1.8, "f": 0.5, "fruit": 1},
+ {"id": "grana", "g": "p", "n": "Granadilla / passion fruit", "hand": "other", "hp": "2 fruits", "w": "36 g pulp", "kcal": 35, "p": 0.8, "c": 8.4, "fb": 3.7, "f": 0.3, "fruit": 1},
+ {"id": "fig", "g": "p", "n": "Fig (fresh)", "hand": "other", "hp": "1 fruit", "w": "50 g", "kcal": 37, "p": 0.4, "c": 9.6, "fb": 1.4, "f": 0.1, "fruit": 1},
+ {"id": "date", "g": "p", "n": "Medjool date", "hand": "other", "hp": "1 date", "w": "24 g", "kcal": 66, "p": 0.4, "c": 18, "fb": 1.6, "f": 0, "fruit": 1, "note": "Sweet, keep to 1"},
+ {"id": "milk", "g": "p", "n": "Milk (2% low-fat)", "hand": "other", "hp": "1 glass", "w": "250 ml", "kcal": 125, "p": 8.3, "c": 12, "fb": 0, "f": 5},
+ {"id": "cmilk", "g": "p", "n": "Milk in coffee or tea (2%)", "hand": "thumb", "hp": "2 thumbs (2 tbsp)", "w": "30 ml", "kcal": 15, "p": 1, "c": 1.4, "fb": 0, "f": 0.6},
+ {"id": "amilk", "g": "p", "n": "Almond milk (unsweetened)", "hand": "other", "hp": "1 glass", "w": "250 ml", "kcal": 38, "p": 1, "c": 1, "fb": 0.5, "f": 2.8, "label": 1, "note": "Check the label"},
+ {"id": "rusk", "g": "p", "n": "Rusk (buttermilk)", "hand": "other", "hp": "1 rusk", "w": "35 g", "kcal": 150, "p": 3, "c": 22, "fb": 1, "f": 5.5, "label": 1, "note": "Estimate, recipes and brands vary - check FatSecret"},
+ {"id": "sugar", "g": "p", "n": "Sugar", "hand": "other", "hp": "1 teaspoon", "w": "4 g", "kcal": 16, "p": 0, "c": 4, "fb": 0, "f": 0},
+ {"id": "honey", "g": "p", "n": "Honey", "hand": "other", "hp": "1 teaspoon", "w": "7 g", "kcal": 21, "p": 0, "c": 5.8, "fb": 0, "f": 0},
+ {"id": "jam", "g": "p", "n": "Jam", "hand": "other", "hp": "1 teaspoon", "w": "7 g", "kcal": 19, "p": 0, "c": 4.8, "fb": 0.1, "f": 0},
+ {"id": "ketch", "g": "p", "n": "Tomato sauce / ketchup", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "17 g", "kcal": 17, "p": 0.2, "c": 4.7, "fb": 0.1, "f": 0},
+ {"id": "chili", "g": "p", "n": "Sweet chilli sauce", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "15 g", "kcal": 30, "p": 0, "c": 7.5, "fb": 0, "f": 0, "label": 1, "note": "Check the label"},
+ {"id": "must", "g": "p", "n": "Mustard", "hand": "other", "hp": "1 teaspoon", "w": "5 g", "kcal": 3, "p": 0.2, "c": 0.3, "fb": 0.2, "f": 0.2},
+ {"id": "soy", "g": "p", "n": "Soy sauce", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "16 g", "kcal": 8, "p": 1.3, "c": 0.8, "fb": 0.1, "f": 0.1},
+ {"id": "balsa", "g": "p", "n": "Balsamic vinegar", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "16 g", "kcal": 14, "p": 0.1, "c": 2.7, "fb": 0, "f": 0},
+ {"id": "wine", "g": "p", "n": "Wine (dry red)", "hand": "other", "hp": "1 small glass", "w": "125 ml", "kcal": 106, "p": 0.1, "c": 3.2, "fb": 0, "f": 0, "note": "Point 5: reduce or eliminate alcohol"}
+];
+var F = {};
+
+var GROUPS = {
+ g:{name:"GREEN",full:"Vegetables",why:"Fibre, volume and micronutrients",badge:"Choose freely, to your digestive tolerance",rule:"Aim for 2 fists at lunch and dinner. Combine two or more vegetables."},
+ r:{name:"RED",full:"Protein",why:"Muscle maintenance and satiety",badge:"Your most important food group",rule:"One palm at each main meal, plus a protein-rich snack. A palm of meat gives roughly 25-30 g protein."},
+ y:{name:"YELLOW",full:"Carbohydrates",why:"Energy, in controlled portions",badge:"Portion controlled",rule:"Maximum 1 portion per meal, and you do not need one at every meal. Butternut, corn, potato and sweet potato count here, not as vegetables."},
+ b:{name:"BLUE",full:"Healthy fats",why:"Essential fats and flavour",badge:"Measure carefully",rule:"A fatty protein (lamb, boerewors, salmon, thighs, burger, cheese) already has fat. You do not automatically need a blue tile. Nuts and seeds count as fats here."},
+ p:{name:"PURPLE",full:"Fruit and extras",why:"Fruit, dairy and planned treats",badge:"Plan it, pair it",rule:"Fruit and dairy are not the same. Yoghurt adds protein, fruit adds carbs. Pair fruit with protein."}
+};
+var ORDER = ["g","r","y","b","p"];
+
+var MEALS = [
+ {id:"breakfast",n:"BREAKFAST",tag:"Build a protein-based breakfast",tagc:"g",aim:"1 Red · Green optional · Yellow optional · Blue only if needed",need:{r:1,g:0},main:1},
+ {id:"lunch",n:"LUNCH",tag:"Your colourful bowl or plate",tagc:"g",aim:"1 Red · 2 Green · Yellow optional · 1 Blue if needed",need:{r:1,g:2},main:1},
+ {id:"snack1",n:"AFTERNOON SNACK",tag:"Planned, not continuous grazing",tagc:"b",aim:"Pair protein with another food. Optional.",need:{},snack:1},
+ {id:"dinner",n:"DINNER",tag:"Your balanced family meal",tagc:"g",aim:"1-1.5 Red · 2 Green · Yellow optional · Blue only if needed",need:{r:1,g:2},main:1},
+ {id:"snack2",n:"EVENING SNACK",tag:"Only if hungry",tagc:"b",aim:"Protein first, e.g. 1-2 boiled eggs. Optional.",need:{},snack:1}
+];
+
+var FOOD_HABITS = [
+ {id:"pb",t:"I included protein at breakfast.",auto:"breakfast"},
+ {id:"pl",t:"I included protein at lunch.",auto:"lunch"},
+ {id:"pd",t:"I included protein at dinner.",auto:"dinner"},
+ {id:"veg",t:"I ate non-starchy vegetables at lunch and dinner.",auto:"veg"},
+ {id:"carb",t:"I controlled my carbohydrate portions.",auto:"carb"},
+ {id:"fat",t:"I measured added fats, nuts and seeds."},
+ {id:"snk",t:"I planned my snacks instead of grazing."},
+ {id:"sat",t:"I ate enough to feel comfortably satisfied."}
+];
+var LIFE_HABITS = [
+ {id:"str",t:"Strength training today",h:"Or a planned rest day between sessions"},
+ {id:"pro",t:"Protein goal reached",h:"Ticks itself when your planner reaches your goal",auto:"protein"},
+ {id:"mov",t:"Moved more today",h:"Walks, stairs, housework, getting up often"},
+ {id:"hiit",t:"HIIT session this week",h:"Once a week. Stays ticked until Monday",weekly:1},
+ {id:"alc",t:"Alcohol-free today",h:"Reduce or eliminate"},
+ {id:"slp",t:"Prioritised sleep",h:"Adults are advised 7 or more hours a night (CDC, AASM)"}
+];
+
+/* ---------- TEMPLATES ---------- */
+var TPL = {
+ breakfast:[
+  {n:"Eggs, spinach, mushrooms + 1 toast",fav:1,i:[["eggs",1.5],["spin",1],["mush",1],["wbread",1]]},
+  {n:"3 eggs + spinach + 1 toast",i:[["eggs",1.5],["spin",1],["wbread",1]]},
+  {n:"Scrambled eggs + mushrooms + cheese",i:[["eggs",1],["mush",1],["chee",1]]},
+  {n:"Greek yoghurt + chia + berries",i:[["gyog",1],["chia",1],["blue",1]]},
+  {n:"Omelette with mince and peppers",i:[["eggs",1],["mince",0.5],["pepp",1]]},
+  {n:"Oats + whey protein + cinnamon",i:[["oats",1],["whey",1]]},
+  {n:"Boiled eggs + avocado + tomato",i:[["eggs",1],["avo",1],["toma",1]]},
+  {n:"Cottage cheese + raspberries + flaxseed",i:[["cott",1],["rasp",1],["flax",1]]}
+ ],
+ lunch:[
+  {n:"Chicken salad bowl with avocado",fav:1,i:[["chkb",1],["lett",1],["cuke",1],["toma",1],["avo",1]]},
+  {n:"Tuna + boiled egg + salad + 1 toast",i:[["tuna",1],["eggs",0.5],["salad",1],["wbread",1]]},
+  {n:"Beef strips + broccoli + cauliflower",i:[["beef",1],["broc",1],["caul",1]]},
+  {n:"Pork strips + cabbage + peppers + rice",i:[["porkf",1],["cabb",1],["pepp",1],["rice",1]]},
+  {n:"Mince + zucchini + cauliflower mash",i:[["mince",1],["zucc",1],["cauri",1]]},
+  {n:"Chicken + spinach + butternut",i:[["chkb",1],["spin",2],["butt",1]]},
+  {n:"Boerewors + green beans + cauliflower",i:[["boer",1],["gbean",1],["caul",1]]},
+  {n:"Prawns + asparagus + lentils",i:[["praw",1],["aspa",1],["salad",0.5],["lent",1]]}
+ ],
+ dinner:[
+  {n:"Steak, broccoli, cauliflower + small butternut",fav:1,i:[["beef",1],["broc",1],["caul",1],["butt",0.5]]},
+  {n:"Lamb chops + spinach + butternut",i:[["lamb",1],["spin",2],["butt",1]]},
+  {n:"Pork chops + cabbage + sweet potato",i:[["porkc",1],["cabb",2],["swpo",1]]},
+  {n:"Homemade burger + salad + avocado",i:[["burg",1],["salad",1],["avo",1]]},
+  {n:"Meatballs + zucchini + tomato sauce",i:[["meatb",1],["zucc",1],["toma",1]]},
+  {n:"Boerewors + cauliflower mash + green beans",i:[["boer",1],["cauri",1],["gbean",1]]},
+  {n:"Fish + broccoli + small potato",i:[["fish",1.5],["broc",2],["pota",1]]},
+  {n:"Salmon + Brussels sprouts + quinoa",i:[["salm",1],["brus",2],["quin",1]]}
+ ],
+ snack:[
+  {n:"Boiled eggs",i:[["eggs",1]]},
+  {n:"Greek yoghurt + berries",i:[["gyog",1],["straw",1]]},
+  {n:"Cheese + cucumber",i:[["chee",1],["cuke",1]]},
+  {n:"Whey protein shake",i:[["whey",1]]},
+  {n:"Tuna cucumber boats",i:[["tuna",1],["cuke",1]]},
+  {n:"Small handful of almonds",i:[["alm",1]]},
+  {n:"Apple + peanut butter",i:[["apple",1],["pb",1]]},
+  {n:"Boiled egg + avocado",i:[["eggs",0.5],["avo",1]]},
+  {n:"Yoghurt + chia seeds",i:[["gyog",1],["chia",1]]},
+  {n:"Cottage cheese + celery",i:[["cott",1],["cele",1]]}
+ ]
+};
+var EXAMPLE = {
+ breakfast:[["eggs",1.5],["spin",1],["mush",1],["wbread",1]],
+ lunch:[["chkb",1],["lett",1],["cuke",1],["toma",1],["avo",1]],
+ snack1:[["gyog",1],["straw",1],["chia",1]],
+ dinner:[["porkc",1],["broc",1],["caul",1],["butt",0.5]],
+ snack2:[["eggs",1]]
+};
+
+/* ---------- STATE ---------- */
+var KEY = "myPortionPlan.v1";
+function blankDay(){ return {date:todayStr(), meals:{breakfast:[],lunch:[],snack1:[],dinner:[],snack2:[]}, habits:{}}; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function pad(n){return (n<10?"0":"")+n;}
+var S;
+try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; }
+if(!S || !S.day){ S = {day:blankDay(), set:{protein:120,fibre:25,carbs:100,theme:"light"}, favs:[], history:[], hiitWeek:""}; }
+S.set = S.set || {protein:120,fibre:25,carbs:100,theme:"light"};
+S.favs = S.favs || []; S.history = S.history || []; S.custom = S.custom || []; S.hidden = S.hidden || [];
+function rebuildF(){ F={}; FOODS.concat(S.custom).forEach(function(x){F[x.id]=x;}); }
+rebuildF();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- HELPERS ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function r1(n){ return Math.round(n*10)/10; }
+function fmtQ(q){ return (q%1===0)? String(q) : String(q).replace(".5","½").replace(/^0/,""); }
+function toast(t){ var el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.remove("on");},1800); }
+function isoWeek(d){ d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); var day=d.getUTCDay()||7; d.setUTCDate(d.getUTCDate()+4-day); var y=new Date(Date.UTC(d.getUTCFullYear(),0,1)); return d.getUTCFullYear()+"-W"+Math.ceil((((d-y)/86400000)+1)/7); }
+
+var HAND_SVG = {
+ palm:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 58V34l-6-9a4 4 0 0 1 6-5l5 6V12a3.5 3.5 0 0 1 7 0v16-20a3.5 3.5 0 0 1 7 0v20-16a3.5 3.5 0 0 1 7 0v18-10a3.5 3.5 0 0 1 7 0v20c0 10-6 18-14 18H20"/><ellipse cx="38" cy="38" rx="9" ry="7" stroke-dasharray="3 3"/></svg>',
+ fist:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 58V44c-5-2-8-7-8-13V24a5 5 0 0 1 10 0"/><path d="M24 22a5 5 0 0 1 10 0v2a5 5 0 0 1 10 0v2a5 5 0 0 1 10 0v12c0 9-7 16-16 16"/><path d="M24 24v8M34 24v8M44 26v7"/><path d="M14 30h14"/><circle cx="34" cy="34" r="22" stroke-dasharray="3 4" stroke-width="2"/></svg>',
+ cup:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 30c4 14 16 20 28 20s22-6 24-14"/><path d="M58 36c-4-2-8-2-12 0"/><path d="M6 30c8 2 18 2 28 0s18-2 24 0"/><circle cx="24" cy="25" r="3"/><circle cx="32" cy="23" r="3"/><circle cx="40" cy="25" r="3"/><circle cx="28" cy="18" r="3"/><circle cx="36" cy="18" r="3"/></svg>',
+ thumb:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 58V32h8l8-16c1-4 7-4 8 0v12h12a4 4 0 0 1 4 5l-4 18a6 6 0 0 1-6 5H26"/><rect x="8" y="32" width="10" height="26" rx="2"/><rect x="33" y="8" width="11" height="12" rx="3" stroke-dasharray="3 3" stroke-width="2"/></svg>',
+ other:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="12"/></svg>'
+};
+
+/* ---------- MEAL ANALYSIS ---------- */
+function mealCalc(items){
+ var t={kcal:0,p:0,c:0,fb:0,f:0,g:0,r:0,y:0,b:0,p2:0,fatty:0,fruit:0};
+ items.forEach(function(it){
+  var x=F[it.id]; if(!x) return; var q=it.q;
+  t.kcal+=x.kcal*q; t.p+=x.p*q; t.c+=x.c*q; t.fb+=x.fb*q; t.f+=x.f*q;
+  var tiles=q*(x.t||1);
+  if(x.g==="p") t.p2+=tiles; else t[x.g]+=tiles;
+  if(x.fatty) t.fatty+=q;
+  if(x.fruit) t.fruit+=q;
+ });
+ return t;
+}
+function mealMsgs(meal, items, t){
+ var m=[];
+ if(!items.length) return m;
+ var hasProtein = t.r>0;
+ if(meal.main){
+  if(!hasProtein) m.push(["warn","Start with protein: add a RED tile first."]);
+  if(meal.need.g>=2 && t.g<2) m.push(["warn","Add vegetables: aim for 2 GREEN fists ("+r1(t.g)+" so far)."]);
+  if(meal.id==="dinner" && t.r>1.5) m.push(["info","More than 1.5 palms of protein. Fine if you are very hungry."]);
+ }
+ if(t.y>1) m.push(["warn","Too many carb portions together ("+r1(t.y)+"). Keep it to 1 YELLOW."]);
+ var fatLoad=t.b+t.fatty;
+ if(fatLoad>=3) m.push(["warn","Too many concentrated fat sources in one meal. Drop a BLUE tile."]);
+ else if(t.fatty>0 && t.b>0) m.push(["info","Your protein already contains fat, so the BLUE tile is optional."]);
+ if(t.fruit>0 && !hasProtein) m.push(["warn","Pair fruit with protein, e.g. Greek yoghurt or eggs."]);
+ if(meal.snack && !hasProtein && t.b>0 && t.fruit===0) m.push(["info","Nuts are measured, not unlimited. Protein keeps you fuller."]);
+ if(meal.snack && t.b>1) m.push(["warn","Measure nuts and seeds: 1 portion as a snack."]);
+ if(meal.id==="dinner" && hasProtein===false && t.fruit>0) m.push(["warn","Fruit alone is not dinner. Not enough protein."]);
+ if(!m.length || m.every(function(x){return x[0]==="info";})){
+  if(meal.main && hasProtein && (meal.need.g<2 || t.g>=2) && t.y<=1 && fatLoad<3) m.unshift(["ok","✓ Balanced meal."]);
+  else if(meal.snack && hasProtein) m.unshift(["ok","✓ Good snack: protein included."]);
+ }
+ return m;
+}
+function dayTotals(){
+ var T={kcal:0,p:0,c:0,fb:0,f:0};
+ MEALS.forEach(function(m){ var t=mealCalc(S.day.meals[m.id]); T.kcal+=t.kcal;T.p+=t.p;T.c+=t.c;T.fb+=t.fb;T.f+=t.f; });
+ return T;
+}
+
+/* ---------- RENDER TODAY ---------- */
+function renderToday(){
+ var d=new Date(); $("todayLbl").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+ var T=dayTotals(), st=S.set;
+ var pct=Math.min(1,T.p/st.protein), R=50, C=2*Math.PI*R;
+ $("ring").innerHTML='<svg width="118" height="118" viewBox="0 0 118 118"><circle cx="59" cy="59" r="'+R+'" fill="none" stroke="var(--chip)" stroke-width="12"/><circle cx="59" cy="59" r="'+R+'" fill="none" stroke="var(--r-dot)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg><div class="lbl"><b>'+Math.round(T.p)+'</b><span>of '+st.protein+' g<br>protein</span></div>';
+ function bar(lbl,val,goal,col,mode){
+  var w=Math.min(100,goal?val/goal*100:0), txt;
+  if(mode==="max"){ txt=Math.round(val)+" / "+goal+" g max"; if(val>goal) col="var(--warn)"; }
+  else txt=Math.round(val)+" / "+goal+" g";
+  return '<div class="bar"><div class="t">'+lbl+'<span>'+txt+'</span></div><div class="track"><div class="fill" style="width:'+w+'%;background:'+col+'"></div></div></div>';
+ }
+ $("bars").innerHTML = bar("Fibre",T.fb,st.fibre,"var(--g-dot)") + bar("Carbs",T.c,st.carbs,"var(--y-dot)","max") +
+  '<div class="kcal">≈ '+Math.round(T.kcal)+' kcal · fat '+Math.round(T.f)+' g · net carbs '+Math.round(T.c-T.fb)+' g</div>';
+ var dm=[];
+ var any = MEALS.some(function(m){return S.day.meals[m.id].length;});
+ if(any){
+  if(T.p>=st.protein) dm.push(["ok","✓ Protein goal reached. Well done."]);
+  else dm.push(["info",Math.round(st.protein-T.p)+" g protein still to go. Add a palm or a protein snack."]);
+  if(T.fb<st.fibre) dm.push(["info","Fibre "+Math.round(T.fb)+" g. Boost with green tiles, berries, chia, flax, beans or lentils."]);
+  if(T.c>st.carbs) dm.push(["warn","Over your carb limit. Swap a YELLOW for cauliflower rice or mash tomorrow."]);
+ } else dm.push(["info","Start with breakfast. Tap a meal's “Add food”, or load the example day below."]);
+ $("dayMsgs").innerHTML=dm.map(function(x){return '<div class="msg '+x[0]+'">'+x[1]+'</div>';}).join("");
+
+ $("meals").innerHTML = MEALS.map(function(meal){
+  var items=S.day.meals[meal.id], t=mealCalc(items);
+  var ctr = ORDER.map(function(g){ var v=(g==="p")?t.p2:t[g]; return v? '<span class="ctr '+g+'">'+GROUPS[g].name.charAt(0)+' '+fmtQ(r1(v))+'</span>' : ''; }).join("");
+  var list = items.length ? items.map(function(it,ix){
+   var x=F[it.id]; if(!x) return "";
+   return '<div class="item '+x.g+'"><span class="strip"></span><div><div class="nm">'+esc(x.n)+'</div><div class="meta">'+fmtQ(it.q)+' × '+esc(x.hp)+' ('+esc(x.w)+') · '+Math.round(x.p*it.q)+' g protein · '+r1(x.c*it.q)+' g carbs</div></div>'+
+    '<div class="qty"><button data-a="dec" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="Less">−</button><b>'+fmtQ(it.q)+'</b><button data-a="inc" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="More">+</button></div></div>';
+  }).join("") : '<div class="empty">No tiles yet</div>';
+  var msgs = mealMsgs(meal,items,t).map(function(x){return '<div class="msg '+x[0]+'">'+x[1]+'</div>';}).join("");
+  return '<div class="card meal"><div class="row" style="justify-content:space-between"><h3>'+meal.n+'</h3><span class="pill '+meal.tagc+'">'+meal.tag+'</span></div>'+
+   '<div class="aim sub">'+meal.aim+'</div>'+(ctr?'<div class="counters">'+ctr+'</div>':'')+
+   '<div class="items">'+list+'</div><div class="msgs">'+msgs+'</div>'+
+   '<div class="mealfoot"><span class="mealsum">'+(items.length?Math.round(t.p)+' g protein · '+r1(t.c)+' g carbs · '+r1(t.fb)+' g fibre · ≈'+Math.round(t.kcal)+' kcal':'')+'</span>'+
+   '<div class="row">'+(items.length?'<button class="btn ghost small" data-a="fav" data-m="'+meal.id+'">☆ Save</button>':'')+'<button class="btn small" data-a="add" data-m="'+meal.id+'">+ Add food</button></div></div></div>';
+ }).join("");
+}
+
+$("meals").addEventListener("click",function(e){
+ var b=e.target.closest("button"); if(!b) return;
+ var a=b.dataset.a, m=b.dataset.m, i=+b.dataset.i;
+ if(a==="add") openPicker(m);
+ else if(a==="inc"){ S.day.meals[m][i].q=Math.min(5,S.day.meals[m][i].q+0.5); commit(); }
+ else if(a==="dec"){ var it=S.day.meals[m][i]; if(it.q<=0.5) S.day.meals[m].splice(i,1); else it.q-=0.5; commit(); }
+ else if(a==="fav") saveFav(m);
+});
+function commit(){ save(); renderToday(); renderHabits(); }
+
+function addToMeal(mealId, items){
+ items.forEach(function(p){
+  var id=p[0],q=p[1]; var ex=S.day.meals[mealId].filter(function(x){return x.id===id;})[0];
+  if(ex) ex.q=Math.min(5,ex.q+q); else S.day.meals[mealId].push({id:id,q:q});
+ });
+ commit();
+}
+
+/* ---------- PICKER ---------- */
+var pickMeal=null, pickTab="all";
+function mealById(id){ return MEALS.filter(function(m){return m.id===id;})[0]; }
+function openPicker(mid){
+ pickMeal=mid; var meal=mealById(mid);
+ $("pickTitle").textContent="Add to "+meal.n.charAt(0)+meal.n.slice(1).toLowerCase();
+ $("pickAim").textContent=meal.aim;
+ $("pickSearch").value=""; pickTab="r";
+ if(meal.main && mealCalc(S.day.meals[mid]).r>0) pickTab="g";
+ renderPicker(); $("pickOv").classList.add("on");
+}
+function renderTabs(el, cur){
+ el.innerHTML='<button class="tab all'+(cur==="all"?" on":"")+'" data-t="all">All</button>'+ORDER.map(function(g){return '<button class="tab '+g+(cur===g?" on":"")+'" data-t="'+g+'">'+GROUPS[g].name.charAt(0)+GROUPS[g].name.slice(1).toLowerCase()+' · '+GROUPS[g].full+'</button>';}).join("");
+}
+function tileHTML(x, manage){
+ var tags=[];
+ if(x.custom) tags.push("My food");
+ if(x.p>=15) tags.push("High protein");
+ if(x.fb>=3) tags.push("Fibre+");
+ if(x.c<=3 && x.g!=="g") tags.push("Low carb");
+ if(x.fatty) tags.push("Has fat");
+ if(x.label) tags.push("Check label");
+ return '<button class="tile '+x.g+'" data-id="'+x.id+'"><span class="info" data-info="1" aria-label="Show details"><b>i</b></span><span class="tn">'+esc(x.n)+'</span>'+
+  '<span class="hp">'+HAND_SVG[x.hand]+esc(x.hp)+'</span>'+
+  '<span class="nut">'+esc(x.w)+' · <b>'+x.kcal+'</b> kcal · P <b>'+x.p+'</b> g</span>'+
+  '<span class="more"><span class="nut">Carbs <b>'+x.c+'</b> · Fibre <b>'+x.fb+'</b> · Fat <b>'+x.f+'</b> g</span>'+
+  (x.note?'<span class="nut" style="font-style:italic">'+esc(x.note)+'</span>':'')+
+  (tags.length?'<span class="tags">'+tags.map(function(t){return '<span class="tag">'+t+'</span>';}).join("")+'</span>':'')+
+  (manage?'<span class="acts">'+(x.custom?'<span class="act" data-act="edit">Edit</span><span class="act" data-act="del">Delete</span>':(S.hidden.indexOf(x.id)>-1?'<span class="act" data-act="unhide">Show again</span>':'<span class="act" data-act="hide">Hide from my lists</span>'))+'</span>':'')+'</span></button>';
+}
+function filterFoods(tab,q,showHidden){
+ q=(q||"").trim().toLowerCase();
+ return S.custom.concat(FOODS).filter(function(x){ var hid=S.hidden.indexOf(x.id)>-1; return (showHidden?hid:!hid) && (tab==="all"||x.g===tab) && (!q || x.n.toLowerCase().indexOf(q)>-1); });
+}
+function renderPicker(){
+ renderTabs($("pickTabs"),pickTab);
+ var q=$("pickSearch").value;
+ var meal=mealById(pickMeal), key=meal.snack?"snack":pickMeal;
+ var favs=S.favs.filter(function(f){return f.meal===pickMeal || (meal.snack && (f.meal==="snack1"||f.meal==="snack2"));});
+ var tpls=TPL[key]||[];
+ var h="";
+ if(!q){
+  if(favs.length) h+='<p class="sub" style="font-weight:700;color:var(--ink)">My saved meals</p>'+favs.map(function(f){return tplRow(f.name,f.items,"fav:"+S.favs.indexOf(f));}).join("");
+  h+='<details style="margin:6px 0 12px"><summary style="font-weight:700;cursor:pointer">Combinations that work ('+tpls.length+')</summary>'+tpls.map(function(t,ix){return tplRow(t.n+(t.fav?" ★":""),t.i,"tpl:"+key+":"+ix);}).join("")+'</details>';
+ }
+ $("pickFavs").innerHTML=h;
+ $("pickTiles").innerHTML=filterFoods(pickTab,q).map(function(x){return tileHTML(x,false);}).join("") || '<p class="muted">No foods found.</p>';
+ $("pickOwn").style.display="block";
+}
+function tplRow(name,items,ref){
+ var dots=items.map(function(p){var x=F[p[0]];return x?'<i style="background:var(--'+x.g+'-dot)"></i>':'';}).join("");
+ var pr=Math.round(items.reduce(function(s,p){return s+(F[p[0]]?F[p[0]].p*p[1]:0);},0));
+ return '<div class="tpl"><div><div class="tt">'+esc(name)+'</div><div class="dots">'+dots+'</div><div class="tiny muted">≈'+pr+' g protein</div></div><button class="btn small" data-ref="'+ref+'">Add</button></div>';
+}
+$("pickTabs").addEventListener("click",function(e){var b=e.target.closest(".tab"); if(!b)return; pickTab=b.dataset.t; renderPicker();});
+$("pickSearch").addEventListener("input",function(){ if(this.value) pickTab="all"; renderPicker(); });
+$("pickTiles").addEventListener("click",function(e){var b=e.target.closest(".tile"); if(!b)return; if(e.target.closest("[data-info]")){ b.classList.toggle("open"); return; } addToMeal(pickMeal,[[b.dataset.id,1]]); toast(F[b.dataset.id].n+" added"); });
+$("pickFavs").addEventListener("click",function(e){
+ var b=e.target.closest("button[data-ref]"); if(!b)return;
+ var items=resolveRef(b.dataset.ref); if(items){ addToMeal(pickMeal,items); toast("Meal added"); $("pickOv").classList.remove("on"); }
+});
+function resolveRef(ref){
+ var p=ref.split(":");
+ if(p[0]==="fav") return S.favs[+p[1]] ? S.favs[+p[1]].items : null;
+ if(p[0]==="tpl") return TPL[p[1]][+p[2]].i;
+ return null;
+}
+$("pickClose").onclick=function(){$("pickOv").classList.remove("on");};
+$("pickOv").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("on"); });
+
+/* ---------- DIALOGS ---------- */
+function dialog(html, onOk, okText, cancelText){
+ var okCls=(okText==="Clear"||okText==="Delete")?"btn red":"btn";
+ $("dlg").innerHTML=html+'<div class="grid2" style="margin-top:16px"><button class="btn ghost" id="dCancel">'+(cancelText||"Cancel")+'</button><button class="'+okCls+'" id="dOk">'+(okText||"OK")+'</button></div>';
+ $("dlgOv").classList.add("on");
+ $("dCancel").onclick=function(){$("dlgOv").classList.remove("on");};
+ $("dOk").onclick=function(){ if(onOk && onOk()===false) return; $("dlgOv").classList.remove("on"); };
+}
+function saveFav(mid){
+ var items=S.day.meals[mid].map(function(x){return [x.id,x.q];});
+ dialog('<h3 style="font-size:18px;font-weight:800">Save this meal</h3><p class="sub">It will appear at the top when you add food to this meal.</p><input id="favName" maxlength="50" placeholder="e.g. My Monday omelette">',function(){
+  var n=$("favName").value.trim(); if(!n){ $("favName").focus(); return false; }
+  S.favs.push({name:n,meal:mid,items:items}); save(); toast("Saved to My meals");
+ },"Save");
+ setTimeout(function(){var el=$("favName"); if(el) el.focus();},50);
+}
+
+/* ---------- COPY + CLEAR ---------- */
+function dayText(){
+ var lines=["My Portion Plan - "+S.day.date,""], T=dayTotals();
+ MEALS.forEach(function(m){
+  var it=S.day.meals[m.id]; if(!it.length) return;
+  lines.push(m.n);
+  it.forEach(function(x){ var f=F[x.id]; var g=parseFloat(f.w); var grams=isNaN(g)?"":" ≈ "+Math.round(g*x.q)+(f.w.indexOf("ml")>-1?" ml":" g");
+   lines.push("- "+f.n+": "+fmtQ(x.q)+" × "+f.hp+" ("+f.w+")"+grams); });
+  lines.push("");
+ });
+ lines.push("Totals ≈ "+Math.round(T.kcal)+" kcal · protein "+Math.round(T.p)+" g · carbs "+Math.round(T.c)+" g · fibre "+Math.round(T.fb)+" g · fat "+Math.round(T.f)+" g");
+ return lines.join("\n");
+}
+$("copyDay").onclick=function(){
+ var txt=dayText();
+ $("dlg").innerHTML='<h3 style="font-size:18px;font-weight:800">My day for FatSecret</h3><p class="sub">Keep this open while you log each food in FatSecret.</p>'+
+  '<textarea id="dayTxt" readonly style="width:100%;height:46vh;font:inherit;font-size:14px;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)">'+esc(txt)+'</textarea>'+
+  '<div class="grid2" style="margin-top:12px"><button class="btn ghost" id="dCopy">Copy text</button><button class="btn" id="dShare">Share</button></div>'+
+  '<button class="btn purple" id="dClose" style="width:100%;margin-top:10px">Close</button><p class="tiny muted" id="dStat" style="margin:8px 0 0;text-align:center"></p>';
+ $("dlgOv").classList.add("on");
+ $("dClose").onclick=function(){$("dlgOv").classList.remove("on");};
+ function stat(t){ $("dStat").textContent=t; }
+ function fallback(){ var ta=$("dayTxt"); ta.removeAttribute("readonly"); ta.focus(); ta.select(); ta.setSelectionRange(0,txt.length); var ok=false; try{ok=document.execCommand("copy");}catch(e){} ta.setAttribute("readonly",""); stat(ok?"✓ Copied":"Press and hold the text, then tap Select all and Copy"); }
+ $("dCopy").onclick=function(){ if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(txt).then(function(){stat("✓ Copied");},fallback); } else fallback(); };
+ if(!navigator.share){ $("dShare").style.display="none"; $("dCopy").parentNode.style.gridTemplateColumns="1fr"; }
+ $("dShare").onclick=function(){ navigator.share({title:"My Portion Plan "+S.day.date,text:txt}).catch(function(){}); };
+};
+$("clearDay").onclick=function(){
+ dialog('<h3 style="font-size:18px;font-weight:800">Clear the day?</h3><p class="sub">Your meals and daily ticks are cleared. Today\'s totals are saved to your history. Saved meals and settings stay.</p>',function(){
+  var T=dayTotals(), any=MEALS.some(function(m){return S.day.meals[m.id].length;});
+  if(any){
+   var done=FOOD_HABITS.concat(LIFE_HABITS).filter(function(h){return habitOn(h);}).length;
+   S.history.unshift({date:S.day.date,p:Math.round(T.p),c:Math.round(T.c),fb:Math.round(T.fb),kcal:Math.round(T.kcal),goal:S.set.protein,habits:done,of:FOOD_HABITS.length+LIFE_HABITS.length});
+   S.history=S.history.slice(0,30);
+  }
+  S.day=blankDay(); save(); renderAll(); toast("Fresh day. You've got this");
+ },"Clear");
+};
+$("loadExample").onclick=function(){
+ dialog('<h3 style="font-size:18px;font-weight:800">Load the example day?</h3><p class="sub">This replaces today\'s meals with the example menu. It is an example, not a fixed prescription.</p>',function(){
+  Object.keys(EXAMPLE).forEach(function(k){ S.day.meals[k]=EXAMPLE[k].map(function(p){return {id:p[0],q:p[1]};}); });
+  commit(); toast("Example day loaded");
+ },"Load");
+};
+
+/* ---------- FOODS VIEW ---------- */
+var foodTab="g", showHidden=false;
+function renderFoods(){
+ renderTabs($("foodTabs"),foodTab);
+ var q=$("foodSearch").value;
+ var gr=GROUPS[foodTab];
+ $("foodNote").innerHTML = (foodTab!=="all" && !q) ? '<span class="pill '+foodTab+'">'+gr.badge+'</span><p style="margin:8px 0 0"><b>Portion:</b> '+gr.rule+'</p>' : '';
+ $("foodTiles").innerHTML = filterFoods(foodTab,q,showHidden).map(function(x){return tileHTML(x,true);}).join("") || '<p class="muted">'+(showHidden?'No hidden foods here.':'No foods found.')+'</p>';
+ var tb=$("toggleHidden"); tb.style.display=(S.hidden.length||showHidden)?"block":"none";
+ tb.textContent = showHidden ? "Back to my food lists" : "Show hidden foods ("+S.hidden.length+")";
+}
+$("toggleHidden").onclick=function(){ showHidden=!showHidden; renderFoods(); };
+$("foodTabs").addEventListener("click",function(e){var b=e.target.closest(".tab"); if(!b)return; foodTab=b.dataset.t; renderFoods();});
+$("foodSearch").addEventListener("input",function(){ if(this.value) foodTab="all"; renderFoods(); });
+$("foodTiles").addEventListener("click",function(e){
+ var b=e.target.closest(".tile"); if(!b) return;
+ var act=e.target.closest("[data-act]");
+ if(!act){ b.classList.toggle("open"); return; }
+ var id=b.dataset.id, x=F[id], a=act.dataset.act;
+ if(a==="edit") openFoodForm(x);
+ else if(a==="del") dialog('<h3 style="font-size:18px;font-weight:800">Delete '+esc(x.n)+'?</h3><p class="sub">It is also removed from today\'s meals and your saved meals. This cannot be undone.</p>',function(){
+   S.custom=S.custom.filter(function(c){return c.id!==id;});
+   Object.keys(S.day.meals).forEach(function(m){ S.day.meals[m]=S.day.meals[m].filter(function(i){return i.id!==id;}); });
+   S.favs.forEach(function(f){ f.items=f.items.filter(function(i){return i[0]!==id;}); });
+   S.favs=S.favs.filter(function(f){return f.items.length;});
+   rebuildF(); save(); renderAll(); toast("Deleted");
+  },"Delete");
+ else if(a==="hide"){ S.hidden.push(id); save(); renderFoods(); toast(x.n+" hidden. Find it under Show hidden foods"); }
+ else if(a==="unhide"){ S.hidden=S.hidden.filter(function(h){return h!==id;}); if(!S.hidden.length) showHidden=false; save(); renderFoods(); toast(x.n+" is back in your lists"); }
+});
+var HAND_TXT={palm:"1 palm",fist:"1 fist",cup:"1 cupped hand",thumb:"1 thumb",other:""};
+function openFoodForm(x, after){
+ var e=x||{g:"r",hand:"palm",hp:"1 palm",w:"100 g",kcal:"",p:"",c:"",fb:"",f:""};
+ var cols=ORDER.map(function(g){return '<button type="button" data-g="'+g+'" class="'+(e.g===g?"on":"")+'" style="background:var(--'+g+'-bg);color:var(--'+g+'-ink)">'+GROUPS[g].name.charAt(0)+GROUPS[g].name.slice(1).toLowerCase()+' · '+GROUPS[g].full+'</button>';}).join("");
+ function num(id,l,v){return '<div><label for="'+id+'">'+l+'</label><input id="'+id+'" type="number" inputmode="decimal" min="0" step="0.1" value="'+(v===""?"":v)+'"></div>';}
+ dialog('<h3 style="font-size:18px;font-weight:800">'+(x?"Edit my food":"Add my own food")+'</h3><p class="sub">Copy the numbers from FatSecret or the pack label, for the portion you eat.</p>'+
+  '<span class="flab">Colour</span><div class="cpick" id="cfG">'+cols+'</div>'+
+  '<label class="flab" for="cfN">Food name</label><input id="cfN" maxlength="60" placeholder="e.g. Woolworths chicken strips" value="'+esc(e.n||"")+'">'+
+  '<div class="formgrid"><div><label for="cfH">Hand portion</label><select id="cfH">'+["palm","fist","cup","thumb","other"].map(function(h){return '<option value="'+h+'"'+(e.hand===h?" selected":"")+'>'+(HAND_TXT[h]||"Other")+'</option>';}).join("")+'</select></div>'+
+  '<div><label for="cfP">Portion name</label><input id="cfP" maxlength="30" value="'+esc(e.hp||"")+'" placeholder="e.g. 1 slice"></div></div>'+
+  '<label class="flab" for="cfW">Amount (grams or ml)</label><input id="cfW" maxlength="30" value="'+esc(e.w||"")+'" placeholder="e.g. 100 g cooked">'+
+  '<div class="formgrid">'+num("cfK","kcal",e.kcal)+num("cfPr","Protein (g)",e.p)+num("cfC","Carbs (g)",e.c)+num("cfFb","Fibre (g)",e.fb)+num("cfF","Fat (g)",e.f)+'</div>'+
+  '<label class="chk"><input type="checkbox" id="cfFat"'+(e.fatty?" checked":"")+'> Protein that already contains fat</label>'+
+  '<label class="chk"><input type="checkbox" id="cfFr"'+(e.fruit?" checked":"")+'> This is a fruit</label>'+
+  '<label class="flab" for="cfNote">Note (optional)</label><input id="cfNote" maxlength="80" value="'+esc(e.note||"")+'">'+
+  '<p class="tiny" id="cfErr" style="color:var(--warn);margin:8px 0 0"></p>', function(){
+  var g=$("cfG").querySelector(".on"); g=g?g.dataset.g:"r";
+  var n=$("cfN").value.trim(), hp=$("cfP").value.trim(), w=$("cfW").value.trim();
+  if(!n){ $("cfErr").textContent="Please type a food name."; $("cfN").focus(); return false; }
+  if(!hp){ $("cfErr").textContent="Please type a portion name, e.g. 1 palm or 1 slice."; $("cfP").focus(); return false; }
+  function v(id){ var t=$(id).value.trim(); if(t==="") return 0; var f=parseFloat(t); return (isNaN(f)||f<0)?null:Math.round(f*10)/10; }
+  var vals={kcal:v("cfK"),p:v("cfPr"),c:v("cfC"),fb:v("cfFb"),f:v("cfF")};
+  for(var k in vals){ if(vals[k]===null){ $("cfErr").textContent="Numbers only, no minus signs."; return false; } }
+  if(vals.fb>vals.c && vals.c>0){ $("cfErr").textContent="Fibre cannot be more than carbs. FatSecret lists fibre as part of carbs."; return false; }
+  var food={id:x?x.id:"u"+Date.now().toString(36),custom:1,g:g,n:n,hand:$("cfH").value,hp:hp,w:w||"1 portion",kcal:vals.kcal,p:vals.p,c:vals.c,fb:vals.fb,f:vals.f};
+  if($("cfFat").checked) food.fatty=1; if($("cfFr").checked) food.fruit=1;
+  var nt=$("cfNote").value.trim(); if(nt) food.note=nt;
+  if(x){ S.custom=S.custom.map(function(c){return c.id===x.id?food:c;}); } else S.custom.unshift(food);
+  rebuildF(); save(); renderAll(); if(document.getElementById("pickOv").classList.contains("on")) renderPicker();
+  toast(x?"Food updated":"Saved to My foods"); if(after) after(food.id);
+ }, x?"Save changes":"Save food");
+ $("cfG").onclick=function(ev){ var b=ev.target.closest("button"); if(!b) return; [].forEach.call(this.children,function(c){c.classList.toggle("on",c===b);}); };
+ $("cfH").onchange=function(){ var t=HAND_TXT[this.value]; if(t) $("cfP").value=t; };
+}
+$("addMyFood").onclick=function(){ openFoodForm(null); };
+$("pickOwn").onclick=function(){ var m=pickMeal; openFoodForm(null,function(id){ addToMeal(m,[[id,1]]); }); };
+/* ---------- GUIDE VIEW ---------- */
+function renderGuide(){
+ var hands=[["palm","r","1 palm","Protein","Meat, fish, chicken, tofu. About 100 g cooked."],["fist","g","1 fist","Vegetables","About 1 cup. Half your plate is 2 fists."],["cup","y","1 cupped hand","Carbohydrate","Rice, pasta, potato, oats. About 1/2 cup cooked."],["thumb","b","1 thumb","Added fat","Oil, butter, nut butter. About 1 tablespoon."]];
+ var rules=[["Lean protein","Add vegetables and optionally a fat tile"],["Fatty protein","Don't automatically add a fat tile"],["Carbohydrate","Pair with protein, preferably vegetables too"],["Fruit","Pair with yoghurt, eggs or another protein"],["Nuts","Use as a measured snack, not an unlimited extra"],["Cheese","Count it as both protein and fat"],["Beans or lentils","Count as carbohydrate and a partial protein source"],["Yoghurt","Check protein and added sugar on the label"]];
+ $("v-guide").innerHTML =
+ '<h2 class="sec-title">Your plate</h2><p class="sub">Every meal starts with protein. Add vegetables, choose your carbohydrate on purpose, and measure concentrated fats.</p>'+
+ '<div class="card" style="text-align:center"><svg viewBox="0 0 240 240" width="230" height="230" role="img" aria-label="Plate: half vegetables, quarter protein, quarter carbohydrate"><circle cx="120" cy="120" r="116" fill="var(--chip)"/><path d="M120 18 A102 102 0 0 0 120 222 Z" fill="var(--g-bg)"/><path d="M120 18 A102 102 0 0 1 222 120 L120 120 Z" fill="var(--y-bg)"/><path d="M222 120 A102 102 0 0 1 120 222 L120 120 Z" fill="var(--r-bg)"/><line x1="120" y1="18" x2="120" y2="222" stroke="var(--card)" stroke-width="4"/><line x1="120" y1="120" x2="222" y2="120" stroke="var(--card)" stroke-width="4"/>'+
+ '<text x="68" y="112" text-anchor="middle" font-size="16" font-weight="800" fill="var(--g-ink)">1/2</text><text x="68" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="var(--g-ink)">Vegetables</text><text x="68" y="148" text-anchor="middle" font-size="11" fill="var(--g-ink)">2 fists</text>'+
+ '<text x="168" y="70" text-anchor="middle" font-size="15" font-weight="800" fill="var(--y-ink)">1/4</text><text x="168" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="var(--y-ink)">Carbs</text><text x="168" y="102" text-anchor="middle" font-size="11" fill="var(--y-ink)">1 cupped hand</text>'+
+ '<text x="168" y="160" text-anchor="middle" font-size="15" font-weight="800" fill="var(--r-ink)">1/4</text><text x="168" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="var(--r-ink)">Protein</text><text x="168" y="192" text-anchor="middle" font-size="11" fill="var(--r-ink)">1 palm</text></svg>'+
+ '<p class="sub" style="margin-top:8px">Plus 1 thumb of added fat, only as needed and measured.</p></div>'+
+ '<h2 class="sec-title">Hand portions</h2><p class="sub">Your hand is always with you. Weigh food on a kitchen scale now and then to learn what your palm and cupped hand really hold.</p>'+
+ '<div class="hands">'+hands.map(function(h){return '<div class="hand" style="background:var(--'+h[1]+'-bg);color:var(--'+h[1]+'-ink)">'+HAND_SVG[h[0]]+'<b>'+h[2]+'</b><span style="color:var(--'+h[1]+'-ink);font-weight:700">'+h[3]+'</span><span>'+h[4]+'</span></div>';}).join("")+'</div>'+
+ '<h2 class="sec-title">The five food tiles</h2><div class="card legend">'+ORDER.map(function(g){var G=GROUPS[g];return '<div class="leg"><div class="sq" style="background:var(--'+g+'-bg);color:var(--'+g+'-ink)">'+G.name.charAt(0)+'</div><div><b>'+G.name+': '+G.full+'</b><span>'+G.why+'</span></div></div>';}).join("")+'</div>'+
+ '<h2 class="sec-title">The combination rules</h2><p class="sub">Choose almost anything from the lists without building an unbalanced meal.</p>'+
+ '<div class="card"><table><tr><th>If you choose...</th><th>Then do this</th></tr>'+rules.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join("")+'</table>'+
+ '<h3 style="font-size:16px;font-weight:800;margin-top:14px">Three combinations to avoid</h3><ul class="clean"><li><b>Steak + avocado + cheese + oily dressing.</b> Too many concentrated fat sources.</li><li><b>Rice + potato + corn + bread.</b> Too many carbohydrate portions.</li><li><b>Fruit salad alone for dinner.</b> Not enough protein.</li></ul></div>'+
+ '<h2 class="sec-title">Combinations that work</h2><p class="sub">Tap Add to put one straight into today.</p>'+
+ [["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"],["snack","Snacks"]].map(function(k){
+  return '<div class="card"><h3 style="font-size:17px;font-weight:800">'+k[1]+'</h3>'+TPL[k[0]].map(function(t,ix){return tplRow(t.n+(t.fav?" ★":""),t.i,"g:"+k[0]+":"+ix);}).join("")+'</div>';
+ }).join("")+
+ '<h2 class="sec-title">Important adjustments</h2><div class="card"><ul class="clean">'+
+ '<li>Hand portions are a starting guide. Use a kitchen scale occasionally.</li><li>Do not make every meal low-fat. Just avoid stacking several concentrated fat sources.</li><li>You do not need to cut out fruit or all starch.</li><li>Choose vegetables according to your digestive tolerance.</li><li>Do not force a calorie deficit by skipping meals.</li><li>Hand portions do not automatically reach your protein goal. The ring on Today shows your real total.</li></ul>'+
+ '<p style="margin:10px 0 0"><b>Watch out for:</b> too many choices without portion rules, accidentally combining several carb and fat tiles, or treating snacks as unlimited because they are healthy.</p></div>'+
+ '<h2 class="sec-title">6 points to start losing weight</h2><div class="card">'+
+ ["Strength training program","Prioritise protein throughout the day (at least "+S.set.protein+" g)","Increase overall daily movement","One HIIT session per week","Reduce or eliminate alcohol","Prioritise sleep"].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px">'+t+'</div></div>';}).join("")+'</div>'+
+ '<div class="card"><h3 style="font-size:16px;font-weight:800">About the numbers</h3><p class="sub" style="margin-top:6px">Calories, protein, carbs, fibre and fat per portion are calculated from USDA FoodData Central values per 100 g and rounded. They are approximate. Brands, recipes and cooking methods change them. Foods marked “Check label” vary most. FatSecret and the pack label are your final check. This is a general eating guide, not medical advice.</p></div>';
+}
+$("v-guide").addEventListener("click",function(e){
+ var b=e.target.closest("button[data-ref]"); if(!b)return;
+ var p=b.dataset.ref.split(":"), items=TPL[p[1]][+p[2]].i, name=TPL[p[1]][+p[2]].n;
+ var opts = p[1]==="snack" ? [["snack1","Afternoon snack"],["snack2","Evening snack"]] : [[p[1],p[1].charAt(0).toUpperCase()+p[1].slice(1)]];
+ dialog('<h3 style="font-size:18px;font-weight:800">Add to today</h3><p class="sub">'+esc(name)+'</p><select id="toMeal">'+opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join("")+'</select>',function(){
+  addToMeal($("toMeal").value,items); toast("Added to today");
+ },"Add");
+});
+
+/* ---------- HABITS ---------- */
+function autoState(key){
+ var M=S.day.meals;
+ if(key==="breakfast"||key==="lunch"||key==="dinner") return mealCalc(M[key]).r>0;
+ if(key==="veg") return mealCalc(M.lunch).g>=1 && mealCalc(M.dinner).g>=1;
+ if(key==="carb"){ var any=MEALS.some(function(m){return M[m.id].length;}); return any && MEALS.every(function(m){return mealCalc(M[m.id]).y<=1;}) && dayTotals().c<=S.set.carbs; }
+ if(key==="protein") return dayTotals().p>=S.set.protein;
+ return false;
+}
+function habitOn(h){
+ if(h.weekly) return S.hiitWeek===isoWeek(new Date());
+ var v=S.day.habits[h.id];
+ if(v===true||v===false) return v;
+ return h.auto ? autoState(h.auto) : false;
+}
+function habRow(h){
+ var on=habitOn(h), hint=h.h||"";
+ if(h.auto && S.day.habits[h.id]===undefined) hint = (hint?hint+" · ":"")+"Filled from your planner, tap to change";
+ return '<div class="check'+(on?" on":"")+'" data-h="'+h.id+'"><span class="box">'+(on?"✓":"")+'</span><span class="tx">'+h.t+(hint?'<span class="hint">'+hint+'</span>':'')+'</span></div>';
+}
+function renderHabits(){
+ var fd=FOOD_HABITS.filter(habitOn).length, ld=LIFE_HABITS.filter(habitOn).length;
+ $("foodHabits").innerHTML=FOOD_HABITS.map(habRow).join("");
+ $("lifeHabits").innerHTML=LIFE_HABITS.map(habRow).join("");
+ $("foodHabCount").textContent=fd+"/"+FOOD_HABITS.length+" completed";
+ $("lifeHabCount").textContent=ld+"/"+LIFE_HABITS.length+" completed";
+ $("foodHabProg").style.width=(fd/FOOD_HABITS.length*100)+"%";
+ $("lifeHabProg").style.width=(ld/LIFE_HABITS.length*100)+"%";
+ var H=S.history.slice(0,14).reverse();
+ if(!H.length){ $("hist").innerHTML='<p class="muted tiny" style="align-self:center">Your history starts the first time you clear a day.</p>'; $("histList").innerHTML=""; return; }
+ var max=Math.max.apply(null,H.map(function(x){return Math.max(x.p,x.goal);}));
+ $("hist").innerHTML=H.map(function(x){ return '<div class="col"><span>'+x.p+'</span><div class="'+(x.p>=x.goal?"hit":"")+'" style="height:'+Math.max(4,x.p/max*80)+'px"></div><span>'+x.date.slice(8)+'</span></div>'; }).join("");
+ var hits=H.filter(function(x){return x.p>=x.goal;}).length;
+ var avgF=Math.round(H.reduce(function(s,x){return s+x.fb;},0)/H.length), avgC=Math.round(H.reduce(function(s,x){return s+x.c;},0)/H.length);
+ $("histList").innerHTML="Protein goal reached on "+hits+" of "+H.length+" days · average fibre "+avgF+" g · average carbs "+avgC+" g";
+}
+function toggleHabit(id){
+ var h=FOOD_HABITS.concat(LIFE_HABITS).filter(function(x){return x.id===id;})[0];
+ if(h.weekly){ S.hiitWeek = habitOn(h) ? "" : isoWeek(new Date()); }
+ else S.day.habits[id] = !habitOn(h);
+ save(); renderHabits();
+}
+$("foodHabits").addEventListener("click",function(e){var c=e.target.closest(".check"); if(c) toggleHabit(c.dataset.h);});
+$("lifeHabits").addEventListener("click",function(e){var c=e.target.closest(".check"); if(c) toggleHabit(c.dataset.h);});
+
+/* ---------- SETTINGS ---------- */
+$("setBtn").onclick=function(){
+ var st=S.set;
+ dialog('<h3 style="font-size:18px;font-weight:800">My targets</h3><p class="sub">Personal targets. Change them any time.</p>'+
+  '<label class="tiny muted">Daily protein goal (g)</label><input id="sP" type="number" inputmode="numeric" min="40" max="250" value="'+st.protein+'">'+
+  '<label class="tiny muted" style="display:block;margin-top:10px">Daily fibre target (g)</label><input id="sF" type="number" inputmode="numeric" min="10" max="60" value="'+st.fibre+'">'+
+  '<p class="tiny muted" style="margin:4px 0 0">25 g a day is the adult adequate intake set by the European Food Safety Authority (EFSA).</p>'+
+  '<label class="tiny muted" style="display:block;margin-top:10px">Daily carb limit, total carbs (g)</label><input id="sC" type="number" inputmode="numeric" min="20" max="300" value="'+st.carbs+'">'+
+  '<p class="tiny muted" style="margin:4px 0 0">There is no single official low-carb number. Choose a limit that suits you, and check with your doctor if you take diabetes medication.</p>'+
+  '<button class="btn red small" id="resetAll" style="margin-top:14px;width:100%">Reset app (delete everything)</button>',function(){
+  var p=+$("sP").value, f=+$("sF").value, c=+$("sC").value;
+  if(p>=40&&p<=250) st.protein=p; if(f>=10&&f<=60) st.fibre=f; if(c>=20&&c<=300) st.carbs=c;
+  save(); renderAll(); toast("Targets saved");
+ },"Save");
+ $("resetAll").onclick=function(){
+  dialog('<h3 style="font-size:18px;font-weight:800">Delete everything?</h3><p class="sub">This removes your day, saved meals, history and targets from this device. It cannot be undone.</p>',function(){
+   try{localStorage.removeItem(KEY);}catch(e){} location.reload();
+  },"Delete");
+ };
+};
+function applyTheme(){ document.body.classList.toggle("dark",S.set.theme==="dark"); $("themeBtn").textContent=S.set.theme==="dark"?"☾":"☀︎"; }
+$("themeBtn").onclick=function(){ S.set.theme = S.set.theme==="dark"?"light":"dark"; save(); applyTheme(); };
+
+/* ---------- NAV ---------- */
+document.querySelectorAll("nav.bottom button").forEach(function(b){
+ b.onclick=function(){
+  document.querySelectorAll("nav.bottom button").forEach(function(x){x.classList.toggle("on",x===b);});
+  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+b.dataset.v);});
+  window.scrollTo(0,0);
+ };
+});
+
+function renderAll(){ applyTheme(); renderToday(); renderFoods(); renderGuide(); renderHabits(); }
+renderAll();
+})();
+</script>
+</body>
+</html>
