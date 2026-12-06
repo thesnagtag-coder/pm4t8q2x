@@ -148,6 +148,10 @@ body.dark .tile .info{background:rgba(0,0,0,.35);color:#ddd}
 .tile .nut{font-size:12px;color:var(--soft);line-height:1.35}
 .tile .nut b{color:var(--ink);font-weight:700}
 .tile .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.tag.eye{background:#e8f4f8;color:#1f6f86}
+body.dark .tag.eye{background:#1d3640;color:#9fd6e6}
+.tab.eye{background:#e8f4f8;color:#1f6f86;border-color:#e8f4f8}
+body.dark .tab.eye{background:#1d3640;color:#9fd6e6;border-color:#1d3640}
 .tag{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.75);color:#444}
 body.dark .tag{background:rgba(0,0,0,.3);color:#ddd}
 .tile .plus{display:none;position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.85);place-items:center;font-weight:800;color:#333}
@@ -505,9 +509,18 @@ var FOODS = [
  {"id": "must", "g": "p", "n": "Mustard", "hand": "other", "hp": "1 teaspoon", "w": "5 g", "kcal": 3, "p": 0.2, "c": 0.3, "fb": 0.2, "f": 0.2},
  {"id": "soy", "g": "p", "n": "Soy sauce", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "16 g", "kcal": 8, "p": 1.3, "c": 0.8, "fb": 0.1, "f": 0.1},
  {"id": "balsa", "g": "p", "n": "Balsamic vinegar", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "16 g", "kcal": 14, "p": 0.1, "c": 2.7, "fb": 0, "f": 0},
- {"id": "wine", "g": "p", "n": "Wine (dry red)", "hand": "other", "hp": "1 small glass", "w": "125 ml", "kcal": 106, "p": 0.1, "c": 3.2, "fb": 0, "f": 0, "note": "Point 5: reduce or eliminate alcohol"}
+ {"id": "wine", "g": "p", "n": "Wine (dry red)", "hand": "other", "hp": "1 small glass", "w": "125 ml", "kcal": 106, "p": 0.1, "c": 3.2, "fb": 0, "f": 0, "note": "Point 5: reduce or eliminate alcohol"},
+ {"id": "herr", "g": "r", "n": "Herring", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "fatty": 1, "kcal": 203, "p": 23, "c": 0, "fb": 0, "f": 11.6},
+ {"id": "anch", "g": "r", "n": "Anchovies in oil (drained)", "hand": "other", "hp": "1 small tin", "w": "30 g", "fatty": 1, "note": "Very salty", "kcal": 63, "p": 8.7, "c": 0, "fb": 0, "f": 2.9},
+ {"id": "tunast", "g": "r", "n": "Tuna steak (fresh)", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "kcal": 130, "p": 29.2, "c": 0, "fb": 0, "f": 0.6},
+ {"id": "soyb", "g": "r", "n": "Soybeans", "hand": "cup", "hp": "1/2 cupped hand", "w": "50 g cooked", "note": "Count its carbs too", "kcal": 86, "p": 9.1, "c": 4.2, "fb": 3, "f": 4.5},
+ {"id": "hemp", "g": "b", "n": "Hemp seeds", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "10 g", "kcal": 55, "p": 3.2, "c": 0.9, "fb": 0.4, "f": 4.9}
 ];
 var F = {};
+/* Dry-eye support: o = omega-3 rich (oily fish, seeds, soy), a = vitamin A / beta-carotene rich */
+var EYE = {sard:"o",pilch:"o",mack:"o",trout:"o",salm:"o",smsal:"o",herr:"o",anch:"o",tunast:"o",muss:"o",flax:"o",chia:"o",waln:"o",hemp:"o",soyb:"o",edam:"o",
+ bliv:"a",chliv:"a",swpo:"a",carr:"a",butt:"a",pumpk:"a",spin:"a",kale:"a",eggs:"a",mango:"a",melon:"a",papa:"a",pepp:"a"};
+var EYE_NOTE = {bliv:"Very high in vitamin A, keep to small, occasional portions",chliv:"Very high in vitamin A, keep to small, occasional portions"};
 
 var GROUPS = {
  g:{name:"GREEN",full:"Vegetables",why:"Fibre, volume and micronutrients",badge:"Choose freely, to your digestive tolerance",rule:"Aim for 2 fists at lunch and dinner. Combine two or more vegetables."},
@@ -691,6 +704,10 @@ function renderToday(){
   else dm.push(["info",Math.round(st.protein-T.p)+" g protein still to go. Add a palm or a protein snack."]);
   if(T.fb<st.fibre) dm.push(["info","Fibre "+Math.round(T.fb)+" g. Boost with green tiles, berries, chia, flax, beans or lentils."]);
   if(T.c>st.carbs) dm.push(["warn","Over your carb limit. Swap a YELLOW for cauliflower rice or mash tomorrow."]);
+ var eyeIds=[]; MEALS.forEach(function(m){ S.day.meals[m.id].forEach(function(i){ if(EYE[i.id] && eyeIds.indexOf(i.id)<0) eyeIds.push(i.id); }); });
+  var hasO=eyeIds.some(function(i){return EYE[i]==="o";});
+  if(eyeIds.length) dm.push(["info","Dry-eye foods today: "+eyeIds.map(function(i){return F[i].n;}).join(", ")+(hasO?".":". No omega-3 food yet, e.g. sardines, salmon, chia or walnuts.")]);
+  else dm.push(["info","No dry-eye foods yet today. See the Dry eyes tab in Foods."]);
  } else dm.push(["info","Start with breakfast. Tap a meal's “Add food”, or load the example day below."]);
  $("dayMsgs").innerHTML=dm.map(function(x){return '<div class="msg '+x[0]+'">'+x[1]+'</div>';}).join("");
 
@@ -742,11 +759,13 @@ function openPicker(mid){
  renderPicker(); $("pickOv").classList.add("on");
 }
 function renderTabs(el, cur){
- el.innerHTML='<button class="tab all'+(cur==="all"?" on":"")+'" data-t="all">All</button>'+ORDER.map(function(g){return '<button class="tab '+g+(cur===g?" on":"")+'" data-t="'+g+'">'+GROUPS[g].name.charAt(0)+GROUPS[g].name.slice(1).toLowerCase()+' · '+GROUPS[g].full+'</button>';}).join("");
+ el.innerHTML='<button class="tab all'+(cur==="all"?" on":"")+'" data-t="all">All</button><button class="tab eye'+(cur==="eye"?" on":"")+'" data-t="eye">Dry eyes</button>'+ORDER.map(function(g){return '<button class="tab '+g+(cur===g?" on":"")+'" data-t="'+g+'">'+GROUPS[g].name.charAt(0)+GROUPS[g].name.slice(1).toLowerCase()+' · '+GROUPS[g].full+'</button>';}).join("");
 }
 function tileHTML(x, manage){
  var tags=[];
  if(x.custom) tags.push("My food");
+ if(EYE[x.id]==="o") tags.push("Eyes: omega-3");
+ if(EYE[x.id]==="a") tags.push("Eyes: vitamin A");
  if(x.p>=15) tags.push("High protein");
  if(x.fb>=3) tags.push("Fibre+");
  if(x.c<=3 && x.g!=="g") tags.push("Low carb");
@@ -757,7 +776,8 @@ function tileHTML(x, manage){
   '<span class="nut">'+esc(x.w)+' · <b>'+x.kcal+'</b> kcal · P <b>'+x.p+'</b> g</span>'+
   '<span class="more"><span class="nut">Carbs <b>'+x.c+'</b> · Fibre <b>'+x.fb+'</b> · Fat <b>'+x.f+'</b> g</span>'+
   (x.note?'<span class="nut" style="font-style:italic">'+esc(x.note)+'</span>':'')+
-  (tags.length?'<span class="tags">'+tags.map(function(t){return '<span class="tag">'+t+'</span>';}).join("")+'</span>':'')+
+  (EYE_NOTE[x.id]?'<span class="nut" style="font-style:italic">'+EYE_NOTE[x.id]+'</span>':'')+
+  (tags.length?'<span class="tags">'+tags.map(function(t){return '<span class="tag'+(t.indexOf("Eyes")===0?" eye":"")+'">'+t+'</span>';}).join("")+'</span>':'')+
   (manage?'<span class="acts">'+(x.custom?'<span class="act" data-act="edit">Edit</span><span class="act" data-act="del">Delete</span>':(S.hidden.indexOf(x.id)>-1?'<span class="act" data-act="unhide">Show again</span>':'<span class="act" data-act="hide">Hide from my lists</span>'))+'</span>':'')+'</span></button>';
 }
 function norm(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," "); }
@@ -769,7 +789,7 @@ function matches(x,q){
 }
 function filterFoods(tab,q,showHidden){
  q=(q||"").trim();
- return S.custom.concat(FOODS).filter(function(x){ var hid=S.hidden.indexOf(x.id)>-1; return (showHidden?hid:!hid) && (q ? true : (tab==="all"||x.g===tab)) && (!q || matches(x,q)); });
+ return S.custom.concat(FOODS).filter(function(x){ var hid=S.hidden.indexOf(x.id)>-1; return (showHidden?hid:!hid) && (q ? true : (tab==="all"||(tab==="eye"?!!EYE[x.id]:x.g===tab))) && (!q || matches(x,q)); }).sort(function(m,n){ return (tab==="eye"&&!q) ? ((EYE[m.id]==="o"?0:1)-(EYE[n.id]==="o"?0:1)) : 0; });
 }
 function renderPicker(){
  renderTabs($("pickTabs"),pickTab);
@@ -879,9 +899,10 @@ var foodTab="g", showHidden=false;
 function renderFoods(){
  renderTabs($("foodTabs"),foodTab);
  var q=$("foodSearch").value;
- var gr=GROUPS[foodTab];
+ var gr=GROUPS[foodTab]||{};
  var nres=q?filterFoods(foodTab,q,showHidden).length:0;
- $("foodNote").innerHTML = q ? '<p class="sub" style="margin:0">'+nres+' food'+(nres===1?'':'s')+' found for “'+esc(q.trim())+'”</p>' : (foodTab!=="all") ? '<span class="pill '+foodTab+'">'+gr.badge+'</span><p style="margin:8px 0 0"><b>Portion:</b> '+gr.rule+'</p>' : '';
+ if(foodTab==="eye" && !q){ $("foodNote").innerHTML='<span class="pill" style="background:#e8f4f8;color:#1f6f86">Foods that support dry eyes</span><p style="margin:8px 0 0"><b>Omega-3:</b> oily fish (sardines, pilchards, mackerel, salmon, herring, trout, anchovies), flax, chia, walnuts, hemp, soy. <b>Vitamin A:</b> liver, eggs, orange and dark green vegetables, mango, melon, papaya. See the Guide tab for what the research says.</p>'; }
+ else $("foodNote").innerHTML = q ? '<p class="sub" style="margin:0">'+nres+' food'+(nres===1?'':'s')+' found for “'+esc(q.trim())+'”</p>' : (foodTab!=="all") ? '<span class="pill '+foodTab+'">'+gr.badge+'</span><p style="margin:8px 0 0"><b>Portion:</b> '+gr.rule+'</p>' : '';
  $("foodTiles").innerHTML = filterFoods(foodTab,q,showHidden).map(function(x){return tileHTML(x,true);}).join("") || '<p class="muted">'+(showHidden?'No hidden foods here.':'No foods found.')+'</p>';
  var tb=$("toggleHidden"); tb.style.display=(S.hidden.length||showHidden)?"block":"none";
  tb.textContent = showHidden ? "Back to my food lists" : "Show hidden foods ("+S.hidden.length+")";
@@ -972,6 +993,12 @@ function renderGuide(){
  '<p style="margin:10px 0 0"><b>Watch out for:</b> too many choices without portion rules, accidentally combining several carb and fat tiles, or treating snacks as unlimited because they are healthy.</p></div>'+
  '<h2 class="sec-title">6 points to start losing weight</h2><div class="card">'+
  ["Strength training program","Prioritise protein throughout the day (at least "+S.set.protein+" g)","Increase overall daily movement","One HIIT session per week","Reduce or eliminate alcohol","Prioritise sleep"].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px">'+t+'</div></div>';}).join("")+'</div>'+
+ '<h2 class="sec-title">Foods for dry eyes</h2><div class="card">'+
+ '<p style="margin:0 0 8px">Tap the <b>Dry eyes</b> tab in Foods to see them all. Each one has an “Eyes” tag.</p>'+
+ '<ul class="clean"><li><b>Omega-3 foods:</b> sardines, pilchards, mackerel, salmon, herring, trout, anchovies, fresh tuna, mussels, flax, chia, walnuts, hemp seeds, soybeans and edamame. Eye-health advice often suggests oily fish at least twice a week.</li>'+
+ '<li><b>Vitamin A foods:</b> liver, eggs, carrots, sweet potato, butternut, pumpkin, spinach, kale, red peppers, mango, melon and papaya. Your eyes need vitamin A to stay moist. Liver is very high in it, so keep liver portions small and occasional.</li>'+
+ '<li><b>Also helps:</b> drinking enough water, avoiding air blowing straight at your face, a humidifier, screen breaks and enough sleep.</li></ul>'+
+ '<p class="sub" style="margin:8px 0 0"><b>What the research says:</b> omega-3 results are mixed. A large 2018 trial (DREAM, funded by the US National Eye Institute) found fish-oil capsules no better than a placebo, while some later reviews of many trials found a benefit. Food sources are a healthy choice either way. Food supports your eyes but does not replace your eye drops or your eye doctor\'s advice. Ask your doctor before taking fish-oil supplements.</p></div>'+
  '<div class="card"><h3 style="font-size:16px;font-weight:800">About the numbers</h3><p class="sub" style="margin-top:6px">Calories, protein, carbs, fibre and fat per portion are calculated from USDA FoodData Central values per 100 g and rounded. They are approximate. Brands, recipes and cooking methods change them. Foods marked “Check label” vary most. FatSecret and the pack label are your final check. This is a general eating guide, not medical advice.</p></div>';
 }
 $("v-guide").addEventListener("click",function(e){
