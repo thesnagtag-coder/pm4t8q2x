@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Portion Plan</title>
 <meta name="theme-color" content="#fbfbf8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Portion Plan">
 <style>
 :root{
   --bg:#fbfbf8; --card:#ffffff; --ink:#1d1d1f; --soft:#5f6368; --line:#e6e6e1; --chip:#f2f2ee;
@@ -1031,6 +1037,7 @@ document.querySelectorAll("nav.bottom button").forEach(function(b){
 
 function renderAll(){ applyTheme(); renderToday(); renderFoods(); renderGuide(); renderHabits(); }
 renderAll();
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){ window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 })();
 </script>
 </body>
