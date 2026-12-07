@@ -613,6 +613,50 @@ var EXAMPLE = {
  snack2:[["eggs",1]]
 };
 
+/* ---------- RECIPES ----------
+ Each ingredient: [food id, tiles, label]. A list of ids = "choose one" (first is the default). */
+var MEATS=["chkb","turk","beef","porkc","porkf","lamb","chkt","mince"];
+var CANBEANS=["beans","butbn","chick","lent","bbean"];
+var RECIPES={
+ breakfast:[
+  {n:"Protein yoghurt bowl",i:[["gyog",1.33,"Greek yoghurt 200 g"],["chia",0.83,"Chia seeds 10 g"],["whey",0.5,"Whey protein 15 g"],["blue",0.53,"Berries 40 g"]],how:"Stir the whey into the yoghurt, top with berries and chia."},
+  {n:"Spinach and cheese eggs",i:[["eggs",1,"2 whole eggs"],["spin",1.67,"Spinach 50 g"],["toma",0.67,"Tomato 80 g"],["chee",0.67,"Cheddar 20 g"]],how:"Wilt the spinach and tomato in a pan, add the beaten eggs, stir and top with cheese."},
+  {n:"Protein oats",i:[["oats",1,"Oats 30 g"],["whey",0.67,"Whey protein 20 g"],["amilk",0.6,"Unsweetened milk 150 ml"],["chia",0.67,"Chia seeds 8 g"]],how:"Cook the oats in the milk, stir in the whey off the heat, top with chia and cinnamon.",note:"Counted as unsweetened almond milk. Using 2% milk adds protein and calories."}
+ ],
+ lunch:[
+  {n:"Tuna and canned bean salad",i:[["tuna",1,"Tuna, drained 100 g"],[CANBEANS,1.4,"Any canned beans, drained 70 g"],["cuke",1,"Cucumber 100 g"],["toma",0.83,"Tomato 100 g"],["oil",0.37,"Olive oil 5 g"]],how:"Toss everything with the oil, lemon juice and black pepper."},
+  {n:"Beef and avocado salad",i:[["beef",1.2,"Lean cooked beef 120 g"],["avo",0.8,"Avocado 40 g"],["lett",2,"Mixed greens 100 g"],["cuke",1,"Cucumber 100 g"],["oil",0.37,"Olive oil 5 g"]],how:"Slice the beef and toss with the salad and oil."}
+ ],
+ dinner:[
+  {n:"Air-fryer beef meatballs",i:[["mince",1.5,"Lean beef mince 150 g"],["eggs",0.2,"Egg 20 g"],["onion",0.6,"Onion 30 g"],["zucc",1.36,"Zucchini 150 g"],["caul",1.5,"Cauliflower 150 g"]],how:"Mix mince, egg, grated onion, herbs and spices. Roll into balls and air-fry until cooked through. Serve with the zucchini and cauliflower.",note:"The app counts the mince as cooked weight, so raw mince counts a little high."},
+  {n:"Any meat and vegetables",i:[[MEATS,1.5,"Lean meat of your choice 150 g"],["broc",1.67,"Broccoli 150 g"],["zucc",0.91,"Zucchini 100 g"],["oil",0.37,"Olive oil 5 g"]],how:"Grill, pan-fry or air-fry the meat. Roast or steam the vegetables with the oil."}
+ ]
+};
+var SAFE_TEMP="Cook meat to a safe centre temperature: chicken and turkey 74 °C, mince 71 °C, whole cuts of beef, pork or lamb 63 °C plus 3 minutes rest (USDA). Use a food thermometer.";
+function recipeItems(r, picks){ return r.i.map(function(x,ix){ var id=Array.isArray(x[0])?((picks&&picks[ix])||x[0][0]):x[0]; return [id,x[1]]; }); }
+function recipeTotals(items){ var t={kcal:0,p:0,fb:0,c:0}; items.forEach(function(it){ var f=F[it[0]]; if(!f) return; t.kcal+=f.kcal*it[1]; t.p+=f.p*it[1]; t.fb+=f.fb*it[1]; t.c+=f.c*it[1]; }); return t; }
+function recipeHTML(r, ref){
+ var items=recipeItems(r), t=recipeTotals(items);
+ var dots=items.map(function(p){var x=F[p[0]];return x?'<i style="background:var(--'+x.g+'-dot)"></i>':'';}).join("");
+ return '<div class="tpl" style="align-items:flex-start"><div><div class="tt" style="font-weight:700">'+esc(r.n)+'</div><div class="dots">'+dots+'</div>'+
+  '<ul class="clean tiny" style="margin:4px 0;padding-left:16px">'+r.i.map(function(x){return '<li>'+esc(x[2])+'</li>';}).join("")+'</ul>'+
+  '<div class="tiny muted">≈ '+Math.round(t.kcal)+' kcal · '+Math.round(t.p)+' g protein · '+Math.round(t.c)+' g carbs · '+Math.round(t.fb)+' g fibre</div>'+
+  '<div class="tiny" style="margin-top:3px">'+esc(r.how)+'</div>'+(r.note?'<div class="tiny muted" style="font-style:italic;margin-top:2px">'+esc(r.note)+'</div>':'')+
+  '</div><button class="btn small" data-rec="'+ref+'">Add</button></div>';
+}
+function openRecipe(key, ix, mealId){
+ var r=RECIPES[key][ix];
+ var opts = mealId ? null : [[key,key.charAt(0).toUpperCase()+key.slice(1)]];
+ var sels=r.i.map(function(x,j){ if(!Array.isArray(x[0])) return ""; return '<label class="flab" for="rc'+j+'">'+esc(x[2])+'</label><select id="rc'+j+'">'+x[0].map(function(id){return '<option value="'+id+'">'+esc(F[id].n)+'</option>';}).join("")+'</select>'; }).join("");
+ function picks(){ var p={}; r.i.forEach(function(x,j){ if(Array.isArray(x[0])) p[j]=$("rc"+j).value; }); return p; }
+ function upd(){ var t=recipeTotals(recipeItems(r,picks())); $("rcTot").textContent="≈ "+Math.round(t.kcal)+" kcal · "+Math.round(t.p)+" g protein · "+Math.round(t.c)+" g carbs · "+Math.round(t.fb)+" g fibre"; }
+ dialog('<h3 style="font-size:18px;font-weight:800">Add '+esc(r.n)+'</h3>'+(opts?'<label class="flab" for="toMeal">Meal</label><select id="toMeal">'+opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join("")+'</select>':'')+
+  sels+'<p class="sub" id="rcTot" style="margin-top:10px"></p>'+(r.i.some(function(x){return x[0]===MEATS||x[0]==="mince"||x[0]==="beef";})?'<p class="tiny muted" style="margin:0">'+SAFE_TEMP+'</p>':''),function(){
+  addToMeal(mealId||$("toMeal").value, recipeItems(r,picks())); toast(r.n+" added"); if(mealId) $("pickOv").classList.remove("on");
+ },"Add");
+ r.i.forEach(function(x,j){ if(Array.isArray(x[0])) $("rc"+j).onchange=upd; }); upd();
+}
+
 /* ---------- STATE ---------- */
 var KEY = "myPortionPlan.v1";
 function blankDay(){ return {date:todayStr(), meals:{breakfast:[],lunch:[],snack1:[],dinner:[],snack2:[]}, habits:{}}; }
@@ -631,7 +675,7 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function r1(n){ return Math.round(n*10)/10; }
-function fmtQ(q){ return (q%1===0)? String(q) : String(q).replace(".5","½").replace(/^0/,""); }
+function fmtQ(q){ q=Math.round(q*100)/100; if(q%1===0) return String(q); if((q*2)%1===0) return String(q).replace(".5","½").replace(/^0/,""); return String(Math.round(q*10)/10); }
 function toast(t){ var el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.remove("on");},1800); }
 function isoWeek(d){ d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); var day=d.getUTCDay()||7; d.setUTCDate(d.getUTCDate()+4-day); var y=new Date(Date.UTC(d.getUTCFullYear(),0,1)); return d.getUTCFullYear()+"-W"+Math.ceil((((d-y)/86400000)+1)/7); }
 
@@ -849,6 +893,8 @@ function renderPicker(){
  var h="";
  if(!q){
   if(favs.length) h+='<p class="sub" style="font-weight:700;color:var(--ink)">My saved meals</p>'+favs.map(function(f){return tplRow(f.name,f.items,"fav:"+S.favs.indexOf(f));}).join("");
+  var recs=RECIPES[key]||[];
+  if(recs.length) h+='<details style="margin:6px 0"><summary style="font-weight:700;cursor:pointer">Recipes ('+recs.length+')</summary>'+recs.map(function(r,ix){return recipeHTML(r,key+":"+ix);}).join("")+'</details>';
   h+='<details style="margin:6px 0 12px"><summary style="font-weight:700;cursor:pointer">Combinations that work ('+tpls.length+')</summary>'+tpls.map(function(t,ix){return tplRow(t.n+(t.fav?" ★":""),t.i,"tpl:"+key+":"+ix);}).join("")+'</details>';
  }
  $("pickFavs").innerHTML=h;
@@ -869,6 +915,7 @@ $("pickGo").onclick=function(){ pickDo(); $("pickSearch").blur(); };
 $("pickClr").onclick=function(){ $("pickSearch").value=""; pickTab="r"; renderPicker(); };
 $("pickTiles").addEventListener("click",function(e){var b=e.target.closest(".tile"); if(!b)return; if(e.target.closest("[data-info]")){ b.classList.toggle("open"); return; } addToMeal(pickMeal,[[b.dataset.id,1]]); toast(F[b.dataset.id].n+" added"); });
 $("pickFavs").addEventListener("click",function(e){
+ var rb=e.target.closest("button[data-rec]"); if(rb){ var rp=rb.dataset.rec.split(":"); openRecipe(rp[0],+rp[1],pickMeal); return; }
  var b=e.target.closest("button[data-ref]"); if(!b)return;
  var items=resolveRef(b.dataset.ref); if(items){ addToMeal(pickMeal,items); toast("Meal added"); $("pickOv").classList.remove("on"); }
 });
@@ -1033,6 +1080,9 @@ function renderGuide(){
  '<h2 class="sec-title">The combination rules</h2><p class="sub">Choose almost anything from the lists without building an unbalanced meal.</p>'+
  '<div class="card"><table><tr><th>If you choose...</th><th>Then do this</th></tr>'+rules.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join("")+'</table>'+
  '<h3 style="font-size:16px;font-weight:800;margin-top:14px">Three combinations to avoid</h3><ul class="clean"><li><b>Steak + avocado + cheese + oily dressing.</b> Too many concentrated fat sources.</li><li><b>Rice + potato + corn + bread.</b> Too many carbohydrate portions.</li><li><b>Fruit salad alone for dinner.</b> Not enough protein.</li></ul></div>'+
+ '<h2 class="sec-title">Recipes</h2><p class="sub">Tap Add to put a recipe straight into today. Numbers are worked out from the food tiles.</p>'+
+ [["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"]].map(function(k){ return '<div class="card"><h3 style="font-size:17px;font-weight:800">'+k[1]+'</h3>'+RECIPES[k[0]].map(function(r,ix){return recipeHTML(r,k[0]+":"+ix);}).join("")+'</div>'; }).join("")+
+ '<p class="tiny muted" style="margin:0 4px 8px">'+SAFE_TEMP+'</p>'+
  '<h2 class="sec-title">Combinations that work</h2><p class="sub">Tap Add to put one straight into today.</p>'+
  [["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"],["snack","Snacks"]].map(function(k){
   return '<div class="card"><h3 style="font-size:17px;font-weight:800">'+k[1]+'</h3>'+TPL[k[0]].map(function(t,ix){return tplRow(t.n+(t.fav?" ★":""),t.i,"g:"+k[0]+":"+ix);}).join("")+'</div>';
@@ -1053,6 +1103,7 @@ function renderGuide(){
  '<div class="card"><h3 style="font-size:16px;font-weight:800">About the numbers</h3><p class="sub" style="margin-top:6px">Calories, protein, carbs, fibre and fat per portion are calculated from USDA FoodData Central values per 100 g and rounded. They are approximate. Brands, recipes and cooking methods change them. Foods marked “Check label” vary most. FatSecret and the pack label are your final check. This is a general eating guide, not medical advice.</p></div>';
 }
 $("v-guide").addEventListener("click",function(e){
+ var rb=e.target.closest("button[data-rec]"); if(rb){ var rp=rb.dataset.rec.split(":"); openRecipe(rp[0],+rp[1],null); return; }
  var b=e.target.closest("button[data-ref]"); if(!b)return;
  var p=b.dataset.ref.split(":"), items=TPL[p[1]][+p[2]].i, name=TPL[p[1]][+p[2]].n;
  var opts = p[1]==="snack" ? [["snack1","Afternoon snack"],["snack2","Evening snack"]] : [[p[1],p[1].charAt(0).toUpperCase()+p[1].slice(1)]];
