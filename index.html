@@ -246,6 +246,7 @@ nav.bottom button.on{color:var(--ink)}
     </div>
     <div class="msgs" id="dayMsgs"></div>
   </div>
+  <div class="card" id="psyCard"></div>
   <div id="meals"></div>
   <div class="card">
     <h3 style="font-size:18px;font-weight:800">End of the day</h3>
@@ -423,6 +424,7 @@ var FOODS = [
  {id:"bana",g:"p",n:"Banana",hand:"other",hp:"1/2 small",w:"50 g",kcal:45,p:0.6,c:11.4,fb:1.3,f:0.2,fruit:1},
  {id:"pyog",g:"p",n:"Plain yoghurt (low-fat)",hand:"fist",hp:"1 fist",w:"150 g",kcal:95,p:8.0,c:10.5,fb:0,f:2.4,note:"Check the label for added sugar"},
  {id:"choc",g:"p",n:"Dark chocolate (70-85%)",hand:"other",hp:"2 small squares",w:"10 g",kcal:60,p:0.8,c:4.6,fb:1.1,f:4.3},
+ {id:"psyl",g:"p",n:"Psyllium husk powder",hand:"other",hp:"1 teaspoon in 250 ml water",w:"5 g",kcal:18,p:0,c:4,fb:3.5,f:0,label:1,note:"Never swallow it dry. Check your pack label"},
  {id:"jelly",g:"p",n:"Sugar-free jelly",hand:"other",hp:"1 serving",w:"1 pot",kcal:10,p:1,c:0,fb:0,f:0,label:1,note:"Use the pack label"},
  {"id": "onion", "g": "g", "n": "Onion", "hand": "fist", "hp": "1/2 fist", "w": "50 g raw", "kcal": 20, "p": 0.6, "c": 4.7, "fb": 0.8, "f": 0.1},
  {"id": "carr", "g": "g", "n": "Carrots", "hand": "fist", "hp": "1 fist", "w": "80 g raw", "kcal": 33, "p": 0.7, "c": 7.7, "fb": 2.2, "f": 0.2},
@@ -759,8 +761,50 @@ function density(){
  var score=checks.filter(function(c){return c[0];}).length;
  return {any:any,score:score,checks:checks,label:!any?"Not started":score===3?"Good":score===2?"OK":"Low"};
 }
+/* ---------- PSYLLIUM ---------- */
+var PSY_SAFE="Always mix with at least 250 ml water and drink it straight away. Never swallow the powder dry, it can swell and cause choking. Do not take it if you have trouble swallowing. Keep medicines and vitamins 2 hours before or after.";
+function psyDay(){ if(!S.psyStart) return 0; var a=new Date(S.psyStart+"T00:00:00"), b=new Date(S.day.date+"T00:00:00"); return Math.floor((b-a)/86400000)+1; }
+function psyTarget(){ var d=psyDay(); return (d===0||d<=5)?1:2; }
+function addMin(t,m){ var h=+t.slice(0,2), mi=+t.slice(3,5)+m; h+=Math.floor(mi/60); mi=mi%60; h=h%24; return pad(h)+":"+pad(mi); }
+function mealName(id){ var m=mealById(id); return m?m.n.charAt(0)+m.n.slice(1).toLowerCase():""; }
+function renderPsy(){
+ var doses=S.day.psy||[], d=psyDay(), tgt=psyTarget(), last=doses[doses.length-1];
+ var h='<div class="row" style="justify-content:space-between"><h3 style="font-size:17px;font-weight:800">Psyllium before meals</h3><span class="pill p">'+(d?'Day '+d:'Not started')+'</span></div>'+
+  '<p class="sub" style="margin:6px 0">Doses today: <b>'+doses.length+' of '+tgt+'</b>'+(d<=5?' · Days 1-5: 1 teaspoon once a day':' · 1 teaspoon before 2 meals')+'</p>';
+ if(last){
+  h+='<div class="msg info">Taken '+last.t+' ('+last.tsp+' tsp) before '+mealName(last.meal).toLowerCase()+'.<br>Drink a 2nd glass of water by <b>'+addMin(last.t,10)+'</b>.<br>Eat between <b>'+addMin(last.t,15)+'</b> and <b>'+addMin(last.t,30)+'</b>.</div>';
+ }
+ if(doses.length>tgt) h+='<div class="msg warn" style="margin-top:6px">More doses than your plan for today. Build up slowly to avoid bloating.</div>';
+ h+='<div class="row" style="margin-top:10px"><button class="btn small" id="psyAdd">+ Took a dose</button><button class="btn ghost small" id="psyHow">How to take it</button></div>'+
+  '<p class="tiny muted" style="margin:8px 0 0">'+PSY_SAFE+'</p>';
+ $("psyCard").innerHTML=h;
+ $("psyAdd").onclick=psyDialog;
+ $("psyHow").onclick=function(){ dlgInfo('<h3 style="font-size:18px;font-weight:800">How to take psyllium</h3>'+PSY_HOW); };
+}
+function psyDialog(){
+ var hr=new Date().getHours(), def=hr<10?"breakfast":hr<14?"lunch":hr<17?"snack1":hr<20?"dinner":"snack2", d=psyDay()||1;
+ dialog('<h3 style="font-size:18px;font-weight:800">Took a psyllium dose</h3><p class="sub">Mixed in at least 250 ml cold water and drunk straight away.</p>'+
+  '<label class="flab" for="psyMeal">Before which meal?</label><select id="psyMeal">'+MEALS.map(function(m){return '<option value="'+m.id+'"'+(m.id===def?" selected":"")+'>'+mealName(m.id)+'</option>';}).join("")+'</select>'+
+  '<label class="flab" for="psyTsp">How much?</label><select id="psyTsp"><option value="1">1 teaspoon (5 g)</option>'+(d>5?'<option value="2">2 teaspoons (10 g)</option>':'')+'</select>'+
+  (d<=5?'<p class="tiny muted" style="margin:6px 0 0">Days 1-5: stay at 1 teaspoon so your tummy can adjust.</p>':''),function(){
+  var now=new Date(), t=pad(now.getHours())+":"+pad(now.getMinutes()), tsp=+$("psyTsp").value, meal=$("psyMeal").value;
+  if(!S.psyStart) S.psyStart=S.day.date;
+  S.day.psy=(S.day.psy||[]).concat([{t:t,tsp:tsp,meal:meal}]);
+  addToMeal(meal,[["psyl",tsp]]);
+  toast("Logged. 2nd glass of water by "+addMin(t,10));
+ },"Log dose");
+}
+var PSY_HOW='<ol class="clean" style="padding-left:20px"><li><b>Start small:</b> 1 teaspoon (5 g) once a day for days 1-5. Then build up to 1 teaspoon before 2 meals, up to 2 teaspoons per dose.</li>'+
+ '<li><b>Cold water:</b> put the powder in an empty glass and add 250-300 ml cold or room-temperature water. Warm water makes it clump.</li>'+
+ '<li><b>Stir and drink at once:</b> stir 10-15 seconds and drink the whole glass within a minute, before it thickens.</li>'+
+ '<li><b>2nd glass:</b> drink another 200-250 ml plain water within 10 minutes.</li>'+
+ '<li><b>Timing:</b> 15-30 minutes before a carb meal or before dinner.</li>'+
+ '<li><b>Taste:</b> add lemon or lime juice, or stir it into 170 g plain Greek yoghurt with a splash of water and eat it straight away.</li></ol>'+
+ '<div class="msg warn" style="margin-top:8px">'+PSY_SAFE+'</div>'+
+ '<p class="tiny muted" style="margin:8px 0 0">Safety rules from US over-the-counter psyllium labels (DailyMed). Ask your doctor or pharmacist if you take regular medicines.</p>';
 /* ---------- RENDER TODAY ---------- */
 function renderToday(){
+ renderPsy();
  var d=new Date(); $("todayLbl").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
  var T=dayTotals(), st=S.set;
  var pct=Math.min(1,T.p/st.protein), R=50, C=2*Math.PI*R;
@@ -1110,6 +1154,7 @@ function renderGuide(){
  [["Calories","Stay around your FatSecret calorie target. Set it with the ⚙ button."],["Protein","Reach your protein goal ("+S.set.protein+" g). Start every meal with a RED tile."],["Fibre","Aim for your fibre target ("+S.set.fibre+" g) with green tiles, berries, seeds, beans and lentils."],["Nutrient density","At least 4 green fists, 4 different vegetables or fruits, and no more than 2 extras a day."],["Steps","Type today's steps from your Galaxy Watch. Set your goal with the ⚙ button."]].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px"><b>'+t[0]+'</b><br><span class="muted">'+t[1]+'</span></div></div>';}).join("")+'</div>'+
  '<h2 class="sec-title">My daily habits</h2><div class="card">'+
  ["If you're not hungry, don't eat","Eat until your hunger is gone, stop before you are full","Prioritise protein throughout the day (at least "+S.set.protein+" g)","Start moving and raise the bar every week","Go for a 10-20 minute walk","Exercise in any way you enjoy, 3 times a week for 20 minutes","Strength training program","One HIIT session per week","Drink water","Reduce or eliminate alcohol","Sleep at least 7 hours"].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px">'+t+'</div></div>';}).join("")+'</div>'+
+ '<h2 class="sec-title">Psyllium husk</h2><div class="card">'+PSY_HOW+'</div>'+
  '<h2 class="sec-title">Foods for dry eyes</h2><div class="card">'+
  '<p style="margin:0 0 8px">Tap the <b>Dry eyes</b> tab in Foods to see them all. Each one has an “Eyes” tag.</p>'+
  '<ul class="clean"><li><b>Omega-3 foods:</b> sardines, pilchards, mackerel, salmon, herring, trout, anchovies, fresh tuna, mussels, flax, chia, walnuts, hemp seeds, soybeans and edamame. Eye-health advice often suggests oily fish at least twice a week.</li>'+
