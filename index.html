@@ -75,7 +75,8 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;p
 
 /* Meal */
 .meal h3{font-size:19px;font-weight:800;letter-spacing:.2px}
-.meal .aim{margin:6px 0 10px}
+.meal .aim{margin:6px 0 4px}
+.hunger{font-size:13px;color:var(--b-ink);background:var(--b-bg);border-radius:10px;padding:6px 10px;margin:0 0 10px;display:inline-block}
 .counters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .ctr{font-size:13px;font-weight:700;border-radius:10px;padding:5px 9px;display:flex;gap:5px;align-items:center}
 .ctr.g{background:var(--g-bg);color:var(--g-ink)} .ctr.r{background:var(--r-bg);color:var(--r-ink)}
@@ -283,7 +284,7 @@ nav.bottom button.on{color:var(--ink)}
     <div id="foodHabits"></div>
   </div>
   <div class="card">
-    <div class="row" style="justify-content:space-between"><h3 style="font-size:17px;font-weight:800">My 6 weight-loss points</h3><span class="pill g" id="lifeHabCount"></span></div>
+    <div class="row" style="justify-content:space-between"><h3 style="font-size:17px;font-weight:800">My daily habits</h3><span class="pill g" id="lifeHabCount"></span></div>
     <div class="prog"><div id="lifeHabProg"></div></div>
     <div id="lifeHabits"></div>
   </div>
@@ -553,15 +554,20 @@ var FOOD_HABITS = [
  {id:"carb",t:"I controlled my carbohydrate portions.",auto:"carb"},
  {id:"fat",t:"I measured added fats, nuts and seeds."},
  {id:"snk",t:"I planned my snacks instead of grazing."},
- {id:"sat",t:"I ate enough to feel comfortably satisfied."}
+ {id:"sat",t:"I ate until my hunger was gone, and felt comfortably satisfied."}
 ];
 var LIFE_HABITS = [
- {id:"str",t:"Strength training today",h:"Or a planned rest day between sessions"},
+ {id:"hun",t:"Only ate when I was hungry",h:"Not hungry? Don't eat"},
+ {id:"full",t:"Stopped before I was full",h:"Eat until your hunger is gone, stop before you feel full"},
  {id:"pro",t:"Protein goal reached",h:"Ticks itself when your planner reaches your goal",auto:"protein"},
- {id:"mov",t:"Moved more today",h:"Walks, stairs, housework, getting up often",auto:"steps"},
+ {id:"mov",t:"Moved more today",h:"Start moving and raise the bar a little every week",auto:"steps"},
+ {id:"walk",t:"Went for a 10-20 minute walk"},
+ {id:"ex",t:"Exercised 20 minutes today",h:"Any exercise you enjoy, 3 times a week",ex3:1},
+ {id:"str",t:"Strength training today",h:"Or a planned rest day between sessions"},
  {id:"hiit",t:"HIIT session this week",h:"Once a week. Stays ticked until Monday",weekly:1},
+ {id:"wat",t:"Drank enough water"},
  {id:"alc",t:"Alcohol-free today",h:"Reduce or eliminate"},
- {id:"slp",t:"Prioritised sleep",h:"Adults are advised 7 or more hours a night (CDC, AASM)"}
+ {id:"slp",t:"Slept at least 7 hours",h:"Adults are advised 7 or more hours a night (CDC, AASM)"}
 ];
 
 /* ---------- TEMPLATES ---------- */
@@ -796,7 +802,7 @@ function renderToday(){
   }).join("") : '<div class="empty">No tiles yet</div>';
   var msgs = mealMsgs(meal,items,t).map(function(x){return '<div class="msg '+x[0]+'">'+x[1]+'</div>';}).join("");
   return '<div class="card meal"><div class="row" style="justify-content:space-between"><h3>'+meal.n+'</h3><span class="pill '+meal.tagc+'">'+meal.tag+'</span></div>'+
-   '<div class="aim sub">'+meal.aim+'</div>'+(ctr?'<div class="counters">'+ctr+'</div>':'')+
+   '<div class="aim sub">'+meal.aim+'</div><div class="hunger">'+(meal.snack?'Not hungry? Skip it.':'Not hungry? Wait. Eat until your hunger is gone, stop before you are full.')+'</div>'+(ctr?'<div class="counters">'+ctr+'</div>':'')+
    '<div class="items">'+list+'</div><div class="msgs">'+msgs+'</div>'+
    '<div class="mealfoot"><span class="mealsum">'+(items.length?Math.round(t.p)+' g protein · '+r1(t.c)+' g carbs · '+r1(t.fb)+' g fibre · ≈'+Math.round(t.kcal)+' kcal':'')+'</span>'+
    '<div class="row">'+(items.length?'<button class="btn ghost small" data-a="fav" data-m="'+meal.id+'">☆ Save</button>':'')+'<button class="btn small" data-a="add" data-m="'+meal.id+'">+ Add food</button></div></div></div>';
@@ -1096,8 +1102,8 @@ function renderGuide(){
  '<p style="margin:10px 0 0"><b>Watch out for:</b> too many choices without portion rules, accidentally combining several carb and fat tiles, or treating snacks as unlimited because they are healthy.</p></div>'+
  '<h2 class="sec-title">5 pillars of fat loss</h2><p class="sub">Nail the basics first. All 5 are on your Today card.</p><div class="card">'+
  [["Calories","Stay around your FatSecret calorie target. Set it with the ⚙ button."],["Protein","Reach your protein goal ("+S.set.protein+" g). Start every meal with a RED tile."],["Fibre","Aim for your fibre target ("+S.set.fibre+" g) with green tiles, berries, seeds, beans and lentils."],["Nutrient density","At least 4 green fists, 4 different vegetables or fruits, and no more than 2 extras a day."],["Steps","Type today's steps from your Galaxy Watch. Set your goal with the ⚙ button."]].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px"><b>'+t[0]+'</b><br><span class="muted">'+t[1]+'</span></div></div>';}).join("")+'</div>'+
- '<h2 class="sec-title">6 points to start losing weight</h2><div class="card">'+
- ["Strength training program","Prioritise protein throughout the day (at least "+S.set.protein+" g)","Increase overall daily movement","One HIIT session per week","Reduce or eliminate alcohol","Prioritise sleep"].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px">'+t+'</div></div>';}).join("")+'</div>'+
+ '<h2 class="sec-title">My daily habits</h2><div class="card">'+
+ ["If you're not hungry, don't eat","Eat until your hunger is gone, stop before you are full","Prioritise protein throughout the day (at least "+S.set.protein+" g)","Start moving and raise the bar every week","Go for a 10-20 minute walk","Exercise in any way you enjoy, 3 times a week for 20 minutes","Strength training program","One HIIT session per week","Drink water","Reduce or eliminate alcohol","Sleep at least 7 hours"].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px">'+t+'</div></div>';}).join("")+'</div>'+
  '<h2 class="sec-title">Foods for dry eyes</h2><div class="card">'+
  '<p style="margin:0 0 8px">Tap the <b>Dry eyes</b> tab in Foods to see them all. Each one has an “Eyes” tag.</p>'+
  '<ul class="clean"><li><b>Omega-3 foods:</b> sardines, pilchards, mackerel, salmon, herring, trout, anchovies, fresh tuna, mussels, flax, chia, walnuts, hemp seeds, soybeans and edamame. Eye-health advice often suggests oily fish at least twice a week.</li>'+
@@ -1128,12 +1134,15 @@ function autoState(key){
 }
 function habitOn(h){
  if(h.weekly) return S.hiitWeek===isoWeek(new Date());
+ if(h.ex3) return exDays().indexOf(S.day.date)>-1;
  var v=S.day.habits[h.id];
  if(v===true||v===false) return v;
  return h.auto ? autoState(h.auto) : false;
 }
+function exDays(){ var w=isoWeek(new Date()); if(!S.ex||S.ex.week!==w) S.ex={week:w,days:[]}; return S.ex.days; }
 function habRow(h){
  var on=habitOn(h), hint=h.h||"";
+ if(h.ex3){ var n=exDays().length; hint+=" · "+n+" of 3 this week"+(n>=3?" ✓":""); }
  if(h.auto && S.day.habits[h.id]===undefined) hint = (hint?hint+" · ":"")+"Filled from your planner, tap to change";
  return '<div class="check'+(on?" on":"")+'" data-h="'+h.id+'"><span class="box">'+(on?"✓":"")+'</span><span class="tx">'+h.t+(hint?'<span class="hint">'+hint+'</span>':'')+'</span></div>';
 }
@@ -1156,6 +1165,7 @@ function renderHabits(){
 function toggleHabit(id){
  var h=FOOD_HABITS.concat(LIFE_HABITS).filter(function(x){return x.id===id;})[0];
  if(h.weekly){ S.hiitWeek = habitOn(h) ? "" : isoWeek(new Date()); }
+ else if(h.ex3){ var d=exDays(), i=d.indexOf(S.day.date); if(i>-1) d.splice(i,1); else d.push(S.day.date); S.ex={week:isoWeek(new Date()),days:d}; }
  else S.day.habits[id] = !habitOn(h);
  save(); renderHabits();
 }
