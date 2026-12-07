@@ -387,6 +387,7 @@ var FOODS = [
  {id:"rice",g:"y",n:"White rice",hand:"cup",hp:"1 cupped hand",w:"80 g cooked",kcal:104,p:2.2,c:22.6,fb:0.3,f:0.2},
  {id:"brice",g:"y",n:"Brown rice",hand:"cup",hp:"1 cupped hand",w:"80 g cooked",kcal:98,p:2.2,c:20.5,fb:1.3,f:0.8},
  {id:"pasta",g:"y",n:"Pasta",hand:"cup",hp:"1 cupped hand",w:"70 g cooked",kcal:111,p:4.1,c:21.6,fb:1.3,f:0.6},
+ {id:"barl",g:"y",n:"Pearl barley",hand:"cup",hp:"1 cupped hand",w:"80 g cooked",kcal:98,p:1.8,c:22.6,fb:3.0,f:0.3,note:"Fibre booster"},
  {id:"quin",g:"y",n:"Quinoa",hand:"cup",hp:"1 cupped hand",w:"90 g cooked",kcal:108,p:4.0,c:19.2,fb:2.5,f:1.7},
  {id:"oats",g:"y",n:"Rolled oats",hand:"cup",hp:"1 cupped hand cooked",w:"30 g dry",kcal:117,p:5.1,c:19.9,fb:3.2,f:2.0},
  {id:"corn",g:"y",n:"Corn kernels",hand:"cup",hp:"1/2 cupped hand",w:"40 g cooked",kcal:38,p:1.4,c:8.4,fb:1.0,f:0.6},
@@ -674,8 +675,10 @@ function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth
 function pad(n){return (n<10?"0":"")+n;}
 var S;
 try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; }
-if(!S || !S.day){ S = {day:blankDay(), set:{protein:120,fibre:25,carbs:100,theme:"light"}, favs:[], history:[], hiitWeek:""}; }
-S.set = S.set || {protein:120,fibre:25,carbs:100,theme:"light"};
+if(!S || !S.day){ S = {day:blankDay(), set:{protein:135,fibre:25,carbs:60,kcal:1401,fat:69,theme:"light",fs1:1}, favs:[], history:[], hiitWeek:""}; }
+S.set = S.set || {protein:135,fibre:25,carbs:60,kcal:1401,fat:69,theme:"light",fs1:1};
+/* one-time update to her FatSecret targets (2026-12-07) */
+if(!S.set.fs1){ S.set.protein=135; S.set.carbs=60; S.set.kcal=1401; S.set.fat=69; S.set.fs1=1; try{localStorage.setItem("myPortionPlan.v1",JSON.stringify(S));}catch(e){} }
 S.favs = S.favs || []; S.history = S.history || []; S.custom = S.custom || []; S.hidden = S.hidden || [];
 function rebuildF(){ F={}; FOODS.concat(S.custom).forEach(function(x){F[x.id]=x;}); }
 rebuildF();
@@ -775,8 +778,9 @@ function renderToday(){
  var stepBar = st.steps ? (function(){ var w=Math.min(100,steps/st.steps*100);
    return '<div class="bar tap" data-pil="steps"><div class="t">Steps<span>'+steps.toLocaleString()+' / '+st.steps.toLocaleString()+' · <u>edit</u></span></div><div class="track"><div class="fill" style="width:'+w+'%;background:var(--p-dot)"></div></div></div>'; })()
   : '<div class="bar tap" data-pil="steps"><div class="t">Steps<span>'+(steps?steps.toLocaleString()+' · ':'')+'<u>'+(steps?'edit':'add steps')+'</u></span></div></div>';
- $("bars").innerHTML = bar("Fibre",T.fb,st.fibre,"var(--g-dot)") + bar("Carbs",T.c,st.carbs,"var(--y-dot)","max") + kcalBar + densRow + stepBar +
-  '<div class="kcal">fat '+Math.round(T.f)+' g · net carbs '+Math.round(T.c-T.fb)+' g</div>';
+ $("bars").innerHTML = bar("Fibre",T.fb,st.fibre,"var(--g-dot)") + bar("Carbs",T.c,st.carbs,"var(--y-dot)","max") +
+  (st.fat?bar("Fat",T.f,st.fat,"var(--b-dot)","max").replace(" g max</span>"," g</span>"):'') + kcalBar + densRow + stepBar +
+  '<div class="kcal">net carbs '+Math.round(T.c-T.fb)+' g'+(st.fat?'':' · fat '+Math.round(T.f)+' g')+'</div>';
  var dm=[];
  var any = MEALS.some(function(m){return S.day.meals[m.id].length;});
  if(any){
@@ -1183,12 +1187,14 @@ $("setBtn").onclick=function(){
   '<p class="tiny muted" style="margin:4px 0 0">There is no single official low-carb number. Choose a limit that suits you, and check with your doctor if you take diabetes medication.</p>'+
   '<label class="tiny muted" style="display:block;margin-top:10px">Daily calorie target (kcal)</label><input id="sK" type="number" inputmode="numeric" min="800" max="4000" value="'+(st.kcal||"")+'" placeholder="Type your FatSecret goal">'+
   '<p class="tiny muted" style="margin:4px 0 0">Use the daily calorie goal from FatSecret. Leave empty for no target.</p>'+
+  '<label class="tiny muted" style="display:block;margin-top:10px">Daily fat target (g)</label><input id="sFat" type="number" inputmode="numeric" min="20" max="200" value="'+(st.fat||"")+'" placeholder="Type your FatSecret fat goal">'+
   '<label class="tiny muted" style="display:block;margin-top:10px">Daily step goal</label><input id="sS" type="number" inputmode="numeric" min="1000" max="40000" value="'+(st.steps||"")+'" placeholder="e.g. your Samsung Health goal">'+
   '<p class="tiny muted" style="margin:4px 0 0">Use the step goal from your Galaxy Watch. Leave empty for no goal.</p>'+
   '<button class="btn red small" id="resetAll" style="margin-top:14px;width:100%">Reset app (delete everything)</button>',function(){
   var p=+$("sP").value, f=+$("sF").value, c=+$("sC").value, kv=$("sK").value.trim(), sv=$("sS").value.trim();
   if(p>=40&&p<=250) st.protein=p; if(f>=10&&f<=60) st.fibre=f; if(c>=20&&c<=300) st.carbs=c;
   if(kv===""){ delete st.kcal; } else if(+kv>=800&&+kv<=4000){ st.kcal=Math.round(+kv); }
+  var fv=$("sFat").value.trim(); if(fv===""){ delete st.fat; } else if(+fv>=20&&+fv<=200){ st.fat=Math.round(+fv); }
   if(sv===""){ delete st.steps; } else if(+sv>=1000&&+sv<=40000){ st.steps=Math.round(+sv); }
   save(); renderAll(); toast("Targets saved");
  },"Save");
