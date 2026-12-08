@@ -85,9 +85,11 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;p
 .movechk input{width:22px;height:22px;flex:0 0 auto;accent-color:#3f8f47}
 .movechk small{font-weight:400;color:var(--soft)}
 .foldbtn{flex:0 0 auto;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:14px;color:var(--soft);margin-left:6px}
-.card > .row:first-child{flex-wrap:nowrap;align-items:center}
-.card > .row:first-child > .pill{margin-left:auto}
-.card > .row:first-child > h3{flex:1 1 auto;min-width:0}
+.card > .row:first-child{flex-wrap:wrap;align-items:center;row-gap:6px;position:relative;padding-right:44px;min-height:32px;justify-content:flex-start!important}
+.card > .row:first-child > h3{flex:0 1 auto;min-width:0;margin-right:auto}
+.card > .row:first-child > .foldbtn{position:absolute;right:0;top:0;margin:0}
+.card > .row:first-child > .pill{margin-left:0}
+.card > .row:first-child > .fsum{flex-basis:100%;margin-left:0;white-space:normal}
 .fsum{display:none;font-size:13px;color:var(--soft);font-weight:600;margin-left:auto;white-space:nowrap}
 .card.folded{padding-top:10px;padding-bottom:10px}
 .card.folded > :not(:first-child){display:none}
@@ -311,7 +313,7 @@ nav.bottom button.on{color:var(--ink)}
 <section class="view" id="v-foods">
   <h2 class="sec-title">Food tiles</h2>
   <p class="sub">Every food: hand portion, grams, kcal, protein, carbs, fibre and fat per portion. Tap a tile to see carbs, fibre and fat, and to edit, delete or hide it. To add food, use “+ Add food” on the Today tab.</p>
-  <button class="btn" id="addMyFood" style="width:100%;margin:6px 0">+ Add my own food</button>
+  <div class="grid2" style="margin:6px 0"><button class="btn" id="addMyFood">+ Add my own food</button><button class="btn purple" id="buildRec">🍲 Build a recipe</button></div>
   <div class="srch"><input id="foodSearch" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods, e.g. watermelon"><button class="clr" id="foodClr" aria-label="Clear search">✕</button><button id="foodGo">Search</button></div>
   <div class="chiprow" id="foodTabs"></div>
   <div id="foodNote" class="groupnote"></div>
@@ -368,6 +370,7 @@ nav.bottom button.on{color:var(--ink)}
       <div id="pickFavs"></div>
       <div class="tiles" id="pickTiles"></div>
       <button class="btn ghost" id="pickOwn" style="width:100%;margin-top:14px">Can't find it? + Add my own food</button>
+      <button class="btn purple" id="pickRec" style="width:100%;margin-top:8px">🍲 Build a recipe and add it</button>
     </div>
   </div>
 </div>
@@ -825,7 +828,7 @@ S.set = S.set || {protein:135,fibre:25,carbs:60,kcal:1401,fat:69,theme:"light",f
 /* one-time update to her FatSecret targets (2026-12-07) */
 if(!S.set.fs1){ S.set.protein=135; S.set.carbs=60; S.set.kcal=1401; S.set.fat=69; S.set.fs1=1; try{localStorage.setItem("myPortionPlan.v1",JSON.stringify(S));}catch(e){} }
 S.favs = S.favs || []; S.history = S.history || []; S.custom = S.custom || []; S.hidden = S.hidden || [];
-function rebuildF(){ F={}; FOODS.concat(S.custom).forEach(function(x){F[x.id]=x;}); }
+function rebuildF(){ F={}; FOODS.concat(S.custom).forEach(function(x){F[x.id]=x;}); var qk=(S.day&&S.day.quick)||{}; Object.keys(qk).forEach(function(k){F[k]=qk[k];}); }
 rebuildF();
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
@@ -1017,6 +1020,89 @@ function stepClick(e){
  }
 }
 document.addEventListener("click",function(e){ if(e.target.closest("#stepToday,#stepCard")) stepClick(e); });
+/* ---------- QUICK ADD + RECIPE BUILDER ---------- */
+function autoMix(p,c,f){ var m={}; if(p>=8) m.r=Math.round(p/25*2)/2||0.5; if(c>=8) m.y=Math.round(c/20*2)/2||0.5; if(f>=6) m.b=Math.round(f/10*2)/2||0.5; return m; }
+function numField(id,l){ return '<div><label for="'+id+'">'+l+'</label><input id="'+id+'" type="number" inputmode="decimal" min="0" step="0.1"></div>'; }
+function readNum(id){ var t=$(id).value.trim(); if(t==="") return 0; var f=parseFloat(t); return (isNaN(f)||f<0)?null:Math.round(f*10)/10; }
+function quickAdd(mealId){
+ dialog('<h3 style="font-size:18px;font-weight:800">⚡ Quick add</h3><p class="sub">Type only what you know. Empty boxes count as 0. Only today, not saved as a food.</p>'+
+  '<label class="flab" for="qaN">What was it? (optional)</label><input id="qaN" maxlength="60" placeholder="e.g. Coffee shop muffin">'+
+  '<div class="formgrid">'+numField("qaK","kcal")+numField("qaP","Protein (g)")+numField("qaC","Carbs (g)")+numField("qaF","Fat (g)")+numField("qaFb","Fibre (g)")+'</div>'+
+  '<p class="tiny" id="qaErr" style="color:var(--warn);margin:8px 0 0"></p>',function(){
+  var v={kcal:readNum("qaK"),p:readNum("qaP"),c:readNum("qaC"),f:readNum("qaF"),fb:readNum("qaFb")};
+  for(var k in v){ if(v[k]===null){ $("qaErr").textContent="Numbers only, no minus signs."; return false; } }
+  if(!v.kcal&&!v.p&&!v.c&&!v.f&&!v.fb){ $("qaErr").textContent="Type at least one number."; return false; }
+  if(v.fb>v.c&&v.c>0){ $("qaErr").textContent="Fibre cannot be more than carbs."; return false; }
+  var id="qa"+Date.now().toString(36);
+  S.day.quick=S.day.quick||{};
+  S.day.quick[id]={id:id,g:"m",n:($("qaN").value.trim()||"Quick add"),hand:"other",hp:"quick add",w:"1 portion",kcal:v.kcal,p:v.p,c:v.c,fb:v.fb,f:v.f,mix:autoMix(v.p,v.c,v.f),quick:1,light:"o"};
+  rebuildF(); addToMeal(mealId,[[id,1]]); toast("Added");
+ },"Add");
+ setTimeout(function(){var e=$("qaK"); if(e) e.focus();},50);
+}
+var RB=null;
+function openRecipeBuilder(mealId, food){
+ RB={meal:mealId,editId:food?food.id:null,name:food?food.n:"",serv:food&&food.recipe?food.recipe.serv:2,items:food&&food.recipe?food.recipe.items.map(function(z){return z.slice();}):[],extra:food&&food.recipe?(food.recipe.extra||[]).map(function(z){return Object.assign({},z);}):[],q:""};
+ $("dlg").innerHTML='<div id="rbBody"></div>'; $("dlgOv").classList.add("on"); rbRender();
+}
+function rbTotals(){ var t={kcal:0,p:0,c:0,fb:0,f:0,mix:{}};
+ RB.items.forEach(function(it){ var x=F[it[0]]; if(!x) return; t.kcal+=x.kcal*it[1]; t.p+=x.p*it[1]; t.c+=x.c*it[1]; t.fb+=x.fb*it[1]; t.f+=x.f*it[1];
+  if(x.mix){ for(var k in x.mix) t.mix[k]=(t.mix[k]||0)+x.mix[k]*it[1]; } else { var g=x.g==="p"?(x.fruit?"p":"p"):x.g; if(g!=="p"&&g!=="m") t.mix[g]=(t.mix[g]||0)+it[1]*(x.t||1); } });
+ RB.extra.forEach(function(e){ t.kcal+=e.kcal; t.p+=e.p; t.c+=e.c; t.fb+=e.fb; t.f+=e.f; var m=autoMix(e.p,e.c,e.f); for(var k in m) t.mix[k]=(t.mix[k]||0)+m[k]; });
+ return t; }
+function r0(n){ return Math.round(n); }
+function rbRender(){
+ var t=rbTotals(), sv=Math.max(1,RB.serv||1);
+ var res = RB.q.trim() ? filterFoods("all",RB.q).filter(function(x){return !x.quick;}).slice(0,8) : [];
+ var h='<h3 style="font-size:18px;font-weight:800">🍲 '+(RB.editId?"Edit recipe":"Build a recipe")+'</h3><p class="sub">Add everything that goes into the pot. The app works out the nutrients per serving.</p>'+
+  '<div class="formgrid"><div><label for="rbN">Recipe name</label><input id="rbN" maxlength="60" value="'+esc(RB.name)+'" placeholder="e.g. My chicken stew"></div><div><label for="rbS">Makes how many servings?</label><input id="rbS" type="number" inputmode="numeric" min="1" max="20" value="'+sv+'"></div></div>'+
+  '<label class="flab" for="rbQ">Add an ingredient</label><div class="srch" style="margin:0"><input id="rbQ" type="search" enterkeyhint="search" autocomplete="off" value="'+esc(RB.q)+'" placeholder="Search foods, e.g. chicken"><button id="rbGo">Search</button></div>'+
+  (res.length?'<div style="margin-top:6px">'+res.map(function(x){return '<div class="tpl"><div><div class="tt">'+esc(x.n)+'</div><div class="tiny muted">'+esc(x.hp)+' ('+esc(x.w)+') · '+x.kcal+' kcal · P '+x.p+'</div></div><button class="btn small" data-rbadd="'+x.id+'">+</button></div>';}).join("")+'</div>':(RB.q.trim()?'<p class="tiny muted">No foods found. Use "Add by numbers" below.</p>':''))+
+  '<button class="btn ghost small" id="rbExtra" style="margin-top:8px">+ Add an ingredient by numbers (from a label)</button>'+
+  '<h4 style="margin:14px 0 4px;font-size:15px">In the pot ('+(RB.items.length+RB.extra.length)+')</h4>'+
+  (RB.items.length||RB.extra.length ? RB.items.map(function(it,i){ var x=F[it[0]]; if(!x) return ''; return '<div class="item '+x.g+'" style="margin:4px 0"><span class="strip"></span><div><div class="nm">'+esc(x.n)+'</div><div class="meta">'+fmtQ(it[1])+' × '+esc(x.hp)+' ('+esc(x.w)+')</div></div><div class="qty"><button data-rbq="'+i+'" data-d="-0.5">−</button><b>'+fmtQ(it[1])+'</b><button data-rbq="'+i+'" data-d="0.5">+</button><button class="rm" data-rbrm="'+i+'">✕</button></div></div>'; }).join("")+
+    RB.extra.map(function(e,i){ return '<div class="item m" style="margin:4px 0"><span class="strip"></span><div><div class="nm">'+esc(e.n)+'</div><div class="meta">'+r0(e.kcal)+' kcal · P '+e.p+' · C '+e.c+' · Fat '+e.f+'</div></div><div class="qty"><button class="rm" data-rbxrm="'+i+'">✕</button></div></div>'; }).join("")
+   : '<div class="empty">Nothing in the pot yet</div>')+
+  '<div class="msg info" style="margin-top:10px"><b>Whole recipe:</b> '+r0(t.kcal)+' kcal · P '+r0(t.p)+' g · C '+r0(t.c)+' g · Fibre '+r0(t.fb)+' g · Fat '+r0(t.f)+' g<br><b>Per serving (1 of '+sv+'):</b> '+r0(t.kcal/sv)+' kcal · P '+r0(t.p/sv)+' g · C '+r0(t.c/sv)+' g · Fibre '+r0(t.fb/sv)+' g · Fat '+r0(t.f/sv)+' g</div>'+
+  '<p class="tiny" id="rbErr" style="color:var(--warn);margin:8px 0 0"></p>'+
+  '<div class="grid2" style="margin-top:12px"><button class="btn ghost" id="rbCancel">Cancel</button><button class="btn" id="rbSave">'+(RB.meal?"Save and add 1 serving":"Save to My foods")+'</button></div>';
+ $("dlg").innerHTML=h;
+ $("rbN").oninput=function(){ RB.name=this.value; };
+ $("rbS").oninput=function(){ var v=parseInt(this.value,10); if(v>=1&&v<=20){ RB.serv=v; var c=document.activeElement; rbRender(); var e=$("rbS"); e.focus(); e.setSelectionRange&&0; } };
+ function go(){ RB.q=$("rbQ").value; RB.name=$("rbN").value; rbRender(); var e=$("rbQ"); e.focus(); }
+ $("rbGo").onclick=go; $("rbQ").onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); go(); } };
+ $("rbCancel").onclick=function(){ $("dlgOv").classList.remove("on"); RB=null; };
+ $("rbExtra").onclick=rbExtraForm;
+ $("rbSave").onclick=rbSave;
+ $("dlg").onclick=function(e){
+  var b;
+  if((b=e.target.closest("[data-rbadd]"))){ var id=b.dataset.rbadd, ex=RB.items.filter(function(z){return z[0]===id;})[0]; if(ex) ex[1]+=1; else RB.items.push([id,1]); RB.name=$("rbN").value; rbRender(); toast(F[id].n+" in the pot"); }
+  else if((b=e.target.closest("[data-rbq]"))){ var i=+b.dataset.rbq, d=+b.dataset.d; RB.items[i][1]=Math.round((RB.items[i][1]+d)*100)/100; if(RB.items[i][1]<=0) RB.items.splice(i,1); RB.name=$("rbN").value; rbRender(); }
+  else if((b=e.target.closest("[data-rbrm]"))){ RB.items.splice(+b.dataset.rbrm,1); RB.name=$("rbN").value; rbRender(); }
+  else if((b=e.target.closest("[data-rbxrm]"))){ RB.extra.splice(+b.dataset.rbxrm,1); RB.name=$("rbN").value; rbRender(); }
+ };
+}
+function rbExtraForm(){
+ RB.name=$("rbN").value;
+ var box=document.createElement("div");
+ box.innerHTML='<div class="card" style="margin:10px 0;padding:12px"><b>Ingredient by numbers</b><p class="tiny muted" style="margin:2px 0 6px">For the amount that goes into the pot.</p><input id="rxN" maxlength="50" placeholder="Name, e.g. Coconut milk 200 ml"><div class="formgrid">'+numField("rxK","kcal")+numField("rxP","Protein (g)")+numField("rxC","Carbs (g)")+numField("rxF","Fat (g)")+numField("rxFb","Fibre (g)")+'</div><p class="tiny" id="rxErr" style="color:var(--warn);margin:6px 0 0"></p><button class="btn small" id="rxAdd" style="margin-top:8px">Add to the pot</button></div>';
+ $("rbExtra").replaceWith(box);
+ $("rxAdd").onclick=function(){ var v={kcal:readNum("rxK"),p:readNum("rxP"),c:readNum("rxC"),f:readNum("rxF"),fb:readNum("rxFb")};
+  for(var k in v){ if(v[k]===null){ $("rxErr").textContent="Numbers only."; return; } }
+  if(!v.kcal&&!v.p&&!v.c&&!v.f){ $("rxErr").textContent="Type at least one number."; return; }
+  v.n=$("rxN").value.trim()||"Ingredient"; RB.extra.push(v); rbRender(); };
+}
+function rbSave(){
+ RB.name=$("rbN").value.trim(); var sv=Math.max(1,parseInt($("rbS").value,10)||1); RB.serv=sv;
+ if(!RB.name){ $("rbErr").textContent="Please give your recipe a name."; $("rbN").focus(); return; }
+ if(!RB.items.length&&!RB.extra.length){ $("rbErr").textContent="Add at least one ingredient."; return; }
+ var t=rbTotals(), mix={}; for(var k in t.mix){ var v=Math.round(t.mix[k]/sv*2)/2; if(v>0) mix[k]=v; }
+ var food={id:RB.editId||("u"+Date.now().toString(36)),custom:1,g:"m",n:RB.name,hand:"other",hp:"1 serving",w:"1/"+sv+" of the recipe",kcal:r0(t.kcal/sv),p:Math.round(t.p/sv*10)/10,c:Math.round(t.c/sv*10)/10,fb:Math.round(t.fb/sv*10)/10,f:Math.round(t.f/sv*10)/10,mix:mix,light:"o",note:"My recipe, "+sv+" servings",recipe:{serv:sv,items:RB.items,extra:RB.extra}};
+ if(RB.editId) S.custom=S.custom.map(function(c){return c.id===food.id?food:c;}); else S.custom.unshift(food);
+ rebuildF(); save(); var m=RB.meal; RB=null; $("dlgOv").classList.remove("on");
+ if(m){ addToMeal(m,[[food.id,1]]); if($("pickOv").classList.contains("on")) $("pickOv").classList.remove("on"); }
+ renderAll(); toast(m?"Recipe saved and 1 serving added":"Recipe saved to My foods");
+}
 /* ---------- HIDE / SHOW CARDS ON TODAY ---------- */
 function isF(k){ return !!(S.fold&&S.fold[k]); }
 function foldBtn(k){ return '<button class="foldbtn" data-fold="'+k+'" aria-label="'+(isF(k)?"Show":"Hide")+'">'+(isF(k)?'▸':'▾')+'</button>'; }
@@ -1086,7 +1172,7 @@ function renderToday(){
    '<div class="items">'+list+'</div><div class="msgs">'+msgs+'</div>'+
    '<label class="movechk"><input type="checkbox" data-move="'+meal.id+'"'+((S.day.moved||{})[meal.id]?" checked":"")+'> <span>I moved after this meal <small>(e.g. 2 minutes on the rebounder)</small></span></label>'+
    '<div class="mealfoot"><span class="mealsum">'+(items.length?Math.round(t.p)+' g protein · '+r1(t.c)+' g carbs · '+r1(t.fb)+' g fibre · ≈'+Math.round(t.kcal)+' kcal':'')+'</span>'+
-   '<div class="row">'+(items.length?'<button class="btn ghost small" data-a="fav" data-m="'+meal.id+'">☆ Save</button>':'')+'<button class="btn small" data-a="add" data-m="'+meal.id+'">+ Add food</button></div></div></div>';
+   '<div class="row">'+(items.length?'<button class="btn ghost small" data-a="fav" data-m="'+meal.id+'">☆ Save</button>':'')+'<button class="btn purple small" data-a="quick" data-m="'+meal.id+'">⚡ Quick add</button><button class="btn small" data-a="add" data-m="'+meal.id+'">+ Add food</button></div></div></div>';
  }).join("");
  applyFolds();
 }
@@ -1118,6 +1204,7 @@ $("meals").addEventListener("click",function(e){
  var b=e.target.closest("button"); if(!b) return;
  var a=b.dataset.a, m=b.dataset.m, i=+b.dataset.i;
  if(a==="add") openPicker(m);
+ else if(a==="quick") quickAdd(m);
  else if(a==="inc"){ S.day.meals[m][i].q=Math.min(5,S.day.meals[m][i].q+0.5); commit(); }
  else if(a==="dec"){ var it=S.day.meals[m][i]; if(it.q<=0.5) S.day.meals[m].splice(i,1); else it.q-=0.5; commit(); }
  else if(a==="rm"){ var gone=S.day.meals[m].splice(i,1)[0]; commit(); if(gone&&F[gone.id]) toast(F[gone.id].n+" removed"); }
@@ -1339,7 +1426,7 @@ $("foodTiles").addEventListener("click",function(e){
  var act=e.target.closest("[data-act]");
  if(!act){ b.classList.toggle("open"); return; }
  var id=b.dataset.id, x=F[id], a=act.dataset.act;
- if(a==="edit") openFoodForm(x);
+ if(a==="edit"){ if(x.recipe) openRecipeBuilder(null,x); else openFoodForm(x); }
  else if(a==="del") dialog('<h3 style="font-size:18px;font-weight:800">Delete '+esc(x.n)+'?</h3><p class="sub">It is also removed from today\'s meals and your saved meals. This cannot be undone.</p>',function(){
    S.custom=S.custom.filter(function(c){return c.id!==id;});
    Object.keys(S.day.meals).forEach(function(m){ S.day.meals[m]=S.day.meals[m].filter(function(i){return i.id!==id;}); });
@@ -1387,6 +1474,8 @@ function openFoodForm(x, after){
  $("cfH").onchange=function(){ var t=HAND_TXT[this.value]; if(t) $("cfP").value=t; };
 }
 $("addMyFood").onclick=function(){ openFoodForm(null); };
+$("buildRec").onclick=function(){ openRecipeBuilder(null,null); };
+$("pickRec").onclick=function(){ openRecipeBuilder(pickMeal,null); };
 $("pickOwn").onclick=function(){ var m=pickMeal; openFoodForm(null,function(id){ addToMeal(m,[[id,1]]); }); };
 /* ---------- GUIDE VIEW ---------- */
 function renderGuide(){
