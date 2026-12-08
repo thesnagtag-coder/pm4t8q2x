@@ -119,7 +119,27 @@ body.dark .msg.warn{background:#3a2a1f}
 .tab.p{background:var(--p-bg);color:var(--p-ink);border-color:var(--p-bg)}
 .tab.on{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
 .tab.on.all{background:var(--ink);color:var(--bg);border-color:transparent;box-shadow:none}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles{display:block}
+.chiprow{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chiprow::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:5px}
+.fchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ldot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.ldot.g{background:#3f8f47}.ldot.o{background:#e08a1e}.ldot.r{background:#cc4b52}
+.sechd{width:100%;border:none;display:flex;align-items:center;justify-content:space-between;border-radius:12px;padding:11px 12px;margin:6px 0 4px;font-weight:800;font-size:15px}
+.sechd.g{background:var(--g-bg);color:var(--g-ink)}.sechd.r{background:var(--r-bg);color:var(--r-ink)}.sechd.y{background:var(--y-bg);color:var(--y-ink)}.sechd.b{background:var(--b-bg);color:var(--b-ink)}.sechd.p{background:var(--p-bg);color:var(--p-ink)}
+.secrule{font-size:12.5px;color:var(--soft);margin:2px 4px 6px}
+.tile.frow{display:block;min-height:0;padding:8px 10px;margin:4px 0 4px 6px;width:calc(100% - 6px);border-radius:12px}
+.frow .top{display:flex;align-items:center;gap:8px}
+.frow .fn{flex:1;min-width:0;font-weight:700;font-size:14.5px;line-height:1.25}
+.frow .fn small{font-weight:600;font-size:12px;opacity:.8}
+.frow .fk{font-size:12px;color:var(--soft);white-space:nowrap}
+.frow .addp{width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.85);display:grid;place-items:center;font-weight:800;flex:0 0 auto;color:#333}
+body.dark .frow .addp{background:rgba(0,0,0,.35);color:#eee}
+.tile.frow .info{position:static;width:26px;height:26px;flex:0 0 auto}
+.frow .more{padding-top:6px}
+.frow.g .fn{color:var(--g-ink)}.frow.r .fn{color:var(--r-ink)}.frow.y .fn{color:var(--y-ink)}.frow.b .fn{color:var(--b-ink)}.frow.p .fn{color:var(--p-ink)}
+.legend3{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin:2px 2px 8px}
 .tile{border:none;text-align:left;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:3px;position:relative;min-height:86px}
 .tile .more{display:none;flex-direction:column;gap:3px}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
@@ -265,7 +285,7 @@ nav.bottom button.on{color:var(--ink)}
   <p class="sub">Every food: hand portion, grams, kcal, protein, carbs, fibre and fat per portion. Tap a tile to see carbs, fibre and fat, and to edit, delete or hide it. To add food, use “+ Add food” on the Today tab.</p>
   <button class="btn" id="addMyFood" style="width:100%;margin:6px 0">+ Add my own food</button>
   <div class="srch"><input id="foodSearch" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods, e.g. watermelon"><button class="clr" id="foodClr" aria-label="Clear search">✕</button><button id="foodGo">Search</button></div>
-  <div class="tabs" id="foodTabs"></div>
+  <div class="chiprow" id="foodTabs"></div>
   <div id="foodNote" class="groupnote"></div>
   <div class="tiles" id="foodTiles"></div>
   <button class="btn ghost small" id="toggleHidden" style="width:100%;margin-top:14px;display:none"></button>
@@ -313,7 +333,7 @@ nav.bottom button.on{color:var(--ink)}
       <div class="row"><h3 id="pickTitle" style="font-size:18px;font-weight:800"></h3><button class="iconbtn" id="pickClose">Done</button></div>
       <p class="sub" id="pickAim" style="margin-top:6px"></p>
       <div class="srch"><input id="pickSearch" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search foods, e.g. watermelon"><button class="clr" id="pickClr" aria-label="Clear search">✕</button><button id="pickGo">Search</button></div>
-      <div class="tabs" id="pickTabs" style="margin-top:8px"></div>
+      <div class="chiprow" id="pickTabs" style="margin-top:8px"></div>
     </div>
     <div class="sh-body">
       <div id="pickFavs"></div>
@@ -369,6 +389,16 @@ var FOODS = [
  {id:"porkf",g:"r",n:"Pork fillet",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:143,p:26,c:0,fb:0,f:3.5},
  {id:"lamb",g:"r",n:"Lamb chops",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:294,p:25,c:0,fb:0,f:21,fatty:1},
  {id:"boer",g:"r",n:"Boerewors",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:280,p:15,c:2,fb:0,f:23,fatty:1,label:1,note:"Varies a lot by butcher, check the label"},
+ {id:"fsard",g:"r",n:"Fresh sardines (grilled)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:195,p:25,c:0,fb:0,f:10.4,fatty:1,label:1,note:"Estimate, fat changes with the season"},
+ {id:"tsalm",g:"r",n:"Tinned salmon (pink, drained)",hand:"palm",hp:"1 palm",w:"100 g",kcal:139,p:23,c:0,fb:0,f:5,label:1,note:"Check the tin label"},
+ {id:"tunoil",g:"r",n:"Tuna in oil (drained)",hand:"palm",hp:"1 palm",w:"100 g",kcal:198,p:29.1,c:0,fb:0,f:8.2,fatty:1},
+ {id:"tilap",g:"r",n:"Tilapia",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:128,p:26.2,c:0,fb:0,f:2.7},
+ {id:"kingk",g:"r",n:"Kingklip",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:105,p:23,c:0,fb:0,f:1,label:1,note:"Estimate, counted like other lean white fish"},
+ {id:"snoek",g:"r",n:"Snoek (braaied or grilled)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:150,p:25,c:0,fb:0,f:5.5,label:1,note:"Estimate, check FatSecret. Basting with apricot jam adds sugar"},
+ {id:"gammon",g:"r",n:"Gammon steak (lean, grilled)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:160,p:25,c:0,fb:0,f:6.5,label:1,note:"Estimate, salty. Check the label"},
+ {id:"mince80",g:"r",n:"Regular beef mince (80% lean)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:254,p:25.6,c:0,fb:0,f:16.6,fatty:1,label:1,note:"Fat varies by brand, check the label"},
+ {id:"drum",g:"r",n:"Chicken drumsticks (with skin)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:216,p:27,c:0,fb:0,f:11.2,fatty:1},
+ {id:"thsk",g:"r",n:"Chicken thighs (with skin)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:229,p:23.3,c:0,fb:0,f:14.7,fatty:1},
  {id:"tuna",g:"r",n:"Tuna in water (drained)",hand:"palm",hp:"1 palm",w:"100 g",kcal:116,p:26,c:0,fb:0,f:0.8},
  {id:"fish",g:"r",n:"White fish (hake, cod)",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:105,p:23,c:0,fb:0,f:0.9},
  {id:"salm",g:"r",n:"Salmon",hand:"palm",hp:"1 palm",w:"100 g cooked",kcal:206,p:22,c:0,fb:0,f:12,fatty:1},
@@ -438,8 +468,8 @@ var FOODS = [
  {"id": "chak", "g": "g", "n": "Chakalaka", "hand": "fist", "hp": "1/2 fist", "w": "60 g", "kcal": 45, "p": 1.5, "c": 7, "fb": 2, "f": 1.2, "label": 1, "note": "Estimate, recipes and brands vary - check FatSecret"},
  {"id": "bacon", "g": "r", "n": "Bacon", "hand": "other", "hp": "2 rashers", "w": "20 g cooked", "kcal": 108, "p": 7.4, "c": 0.3, "fb": 0, "f": 8.4, "fatty": 1},
  {"id": "ham", "g": "r", "n": "Ham, sliced (lean)", "hand": "other", "hp": "2 slices", "w": "50 g", "kcal": 60, "p": 9, "c": 1, "fb": 0, "f": 2, "label": 1, "note": "Brands vary, check the label"},
- {"id": "sard", "g": "r", "n": "Sardines in oil (drained)", "hand": "palm", "hp": "1 palm", "w": "100 g", "kcal": 208, "p": 24.6, "c": 0, "fb": 0, "f": 11.5, "fatty": 1},
- {"id": "pilch", "g": "r", "n": "Pilchards in tomato sauce", "hand": "palm", "hp": "1 palm", "w": "100 g", "kcal": 185, "p": 20.9, "c": 0.7, "fb": 0, "f": 10.5, "fatty": 1, "label": 1},
+ {"id": "sard", "g": "r", "n": "Sardines in oil, tinned (drained)", "hand": "palm", "hp": "1 palm", "w": "100 g", "kcal": 208, "p": 24.6, "c": 0, "fb": 0, "f": 11.5, "fatty": 1},
+ {"id": "pilch", "g": "r", "n": "Pilchards / sardines in tomato sauce (tinned)", "hand": "palm", "hp": "1 palm", "w": "100 g", "kcal": 185, "p": 20.9, "c": 0.7, "fb": 0, "f": 10.5, "fatty": 1, "label": 1},
  {"id": "mack", "g": "r", "n": "Mackerel", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "kcal": 262, "p": 23.9, "c": 0, "fb": 0, "f": 17.8, "fatty": 1},
  {"id": "trout", "g": "r", "n": "Trout", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "kcal": 168, "p": 23.8, "c": 0, "fb": 0, "f": 7.4},
  {"id": "smsal", "g": "r", "n": "Smoked salmon", "hand": "other", "hp": "2 slices", "w": "50 g", "kcal": 58, "p": 9.2, "c": 0, "fb": 0, "f": 2.1},
@@ -530,7 +560,7 @@ var FOODS = [
 ];
 var F = {};
 /* Dry-eye support: o = omega-3 rich (oily fish, seeds, soy), a = vitamin A / beta-carotene rich */
-var EYE = {sard:"o",pilch:"o",mack:"o",trout:"o",salm:"o",smsal:"o",herr:"o",anch:"o",tunast:"o",muss:"o",flax:"o",chia:"o",waln:"o",hemp:"o",soyb:"o",edam:"o",
+var EYE = {fsard:"o",tsalm:"o",tunoil:"o",snoek:"o",sard:"o",pilch:"o",mack:"o",trout:"o",salm:"o",smsal:"o",herr:"o",anch:"o",tunast:"o",muss:"o",flax:"o",chia:"o",waln:"o",hemp:"o",soyb:"o",edam:"o",
  bliv:"a",chliv:"a",swpo:"a",carr:"a",butt:"a",pumpk:"a",spin:"a",kale:"a",eggs:"a",mango:"a",melon:"a",papa:"a",pepp:"a"};
 var EYE_NOTE = {bliv:"Very high in vitamin A, keep to small, occasional portions",chliv:"Very high in vitamin A, keep to small, occasional portions"};
 
@@ -761,6 +791,11 @@ function density(){
  var score=checks.filter(function(c){return c[0];}).length;
  return {any:any,score:score,checks:checks,label:!any?"Not started":score===3?"Good":score===2?"OK":"Low"};
 }
+/* ---------- TRAFFIC LIGHTS: g = eat freely, o = measure it, r = limit, plan it ---------- */
+var LIGHT_G=["chkb","turk","beef","porkf","fish","tilap","kingk","praw","tuna","tunast","eggs","ewhite","gyog","skyr","cott","tofu","muss","trout","straw","rasp","bberr","blue","melon","wmel","papa","psyl"];
+var LIGHT_R=["boer","saus","bacon","droe","wings","sugar","honey","jam","ketch","chili","wine","rusk","choc","pbar","date"];
+function lightOf(x){ if(x.light) return x.light; if(x.g==="g") return x.id==="chak"?"o":"g"; if(LIGHT_R.indexOf(x.id)>-1) return "r"; if(LIGHT_G.indexOf(x.id)>-1) return "g"; return "o"; }
+var LIGHT_NAME={g:"Eat freely",o:"Measure it",r:"Limit, plan it"};
 /* ---------- PSYLLIUM ---------- */
 var PSY_SAFE="Always mix with at least 250 ml water and drink it straight away. Never swallow the powder dry, it can swell and cause choking. Do not take it if you have trouble swallowing. Keep medicines and vitamins 2 hours before or after.";
 function psyDay(){ if(!S.psyStart) return 0; var a=new Date(S.psyStart+"T00:00:00"), b=new Date(S.day.date+"T00:00:00"); return Math.floor((b-a)/86400000)+1; }
@@ -901,19 +936,32 @@ function addToMeal(mealId, items){
 }
 
 /* ---------- PICKER ---------- */
-var pickMeal=null, pickTab="all";
+var pickMeal=null, pickTab="all", pickOpen={};
 function mealById(id){ return MEALS.filter(function(m){return m.id===id;})[0]; }
 function openPicker(mid){
- pickMeal=mid; var meal=mealById(mid);
+ pickMeal=mid; var meal=mealById(mid); pickOpen={};
  $("pickTitle").textContent="Add to "+meal.n.charAt(0)+meal.n.slice(1).toLowerCase();
  $("pickAim").textContent=meal.aim;
- $("pickSearch").value=""; pickTab="r";
- if(meal.main && mealCalc(S.day.meals[mid]).r>0) pickTab="g";
+ $("pickSearch").value=""; pickTab="all";
+ pickOpen[(meal.main && mealCalc(S.day.meals[mid]).r>0)?"g":"r"]=1;
  renderPicker(); $("pickOv").classList.add("on");
 }
 function renderTabs(el, cur){
  el.innerHTML='<button class="tab all'+(cur==="all"?" on":"")+'" data-t="all">All</button><button class="tab eye'+(cur==="eye"?" on":"")+'" data-t="eye">Dry eyes</button>'+ORDER.map(function(g){return '<button class="tab '+g+(cur===g?" on":"")+'" data-t="'+g+'">'+GROUPS[g].name.charAt(0)+GROUPS[g].name.slice(1).toLowerCase()+' · '+GROUPS[g].full+'</button>';}).join("");
 }
+var FILTERS=[["all","All"],["Lg","Eat freely"],["Lo","Measure"],["Lr","Limit"],["eye","Dry eyes"]];
+function chipsHTML(cur){ return FILTERS.map(function(f){ return '<button class="fchip'+(cur===f[0]?" on":"")+'" data-t="'+f[0]+'">'+(f[0].charAt(0)==="L"?'<span class="ldot '+f[0].charAt(1).toLowerCase()+'"></span>':'')+f[1]+'</button>'; }).join(""); }
+function sectionsHTML(list, open, manage, q){
+ var h='<div class="legend3"><span><span class="ldot g"></span> eat freely</span><span><span class="ldot o"></span> measure it</span><span><span class="ldot r"></span> limit, plan it</span></div>';
+ ORDER.forEach(function(g){
+  var items=list.filter(function(x){return x.g===g;}); if(!items.length) return;
+  var isOpen = !!q || !!open[g];
+  h+='<button class="sechd '+g+'" data-sec="'+g+'"><span>'+GROUPS[g].name.charAt(0)+GROUPS[g].name.slice(1).toLowerCase()+' · '+GROUPS[g].full+' ('+items.length+')</span><span>'+(isOpen?'▾':'▸')+'</span></button>';
+  if(isOpen){ if(!q) h+='<div class="secrule">'+GROUPS[g].rule+'</div>'; h+=items.map(function(x){return tileHTML(x,manage);}).join(""); }
+ });
+ return h;
+}
+function sortByLight(a){ var o={g:0,o:1,r:2}; return a.map(function(x,i){return [x,i];}).sort(function(m,n){ return (o[lightOf(m[0])]-o[lightOf(n[0])])||(m[1]-n[1]); }).map(function(z){return z[0];}); }
 function tileHTML(x, manage){
  var tags=[];
  if(x.custom) tags.push("My food");
@@ -924,14 +972,14 @@ function tileHTML(x, manage){
  if(x.c<=3 && x.g!=="g") tags.push("Low carb");
  if(x.fatty) tags.push("Has fat");
  if(x.label) tags.push("Check label");
- return '<button class="tile '+x.g+'" data-id="'+x.id+'"><span class="info" data-info="1" aria-label="Show details"><b>i</b></span><span class="tn">'+esc(x.n)+'</span>'+
-  '<span class="hp">'+HAND_SVG[x.hand]+esc(x.hp)+'</span>'+
-  '<span class="nut">'+esc(x.w)+' · <b>'+x.kcal+'</b> kcal · P <b>'+x.p+'</b> g</span>'+
-  '<span class="more"><span class="nut">Carbs <b>'+x.c+'</b> · Fibre <b>'+x.fb+'</b> · Fat <b>'+x.f+'</b> g</span>'+
+ var L=lightOf(x);
+ return '<div class="tile frow '+x.g+'" data-id="'+x.id+'" role="button" tabindex="0"><div class="top"><span class="ldot '+L+'" title="'+LIGHT_NAME[L]+'"></span><span class="fn">'+esc(x.n)+' <small>· '+esc(x.hp)+'</small></span><span class="fk">'+x.kcal+' kcal · P '+x.p+'</span>'+
+  (manage?'':'<span class="info" data-info="1" aria-label="Show details"><b>i</b></span><span class="addp">+</span>')+'</div>'+
+  '<span class="more"><span class="nut">'+esc(x.w)+' · Carbs <b>'+x.c+'</b> · Fibre <b>'+x.fb+'</b> · Fat <b>'+x.f+'</b> g · <b>'+LIGHT_NAME[L]+'</b></span>'+
   (x.note?'<span class="nut" style="font-style:italic">'+esc(x.note)+'</span>':'')+
   (EYE_NOTE[x.id]?'<span class="nut" style="font-style:italic">'+EYE_NOTE[x.id]+'</span>':'')+
   (tags.length?'<span class="tags">'+tags.map(function(t){return '<span class="tag'+(t.indexOf("Eyes")===0?" eye":"")+'">'+t+'</span>';}).join("")+'</span>':'')+
-  (manage?'<span class="acts">'+(x.custom?'<span class="act" data-act="edit">Edit</span><span class="act" data-act="del">Delete</span>':(S.hidden.indexOf(x.id)>-1?'<span class="act" data-act="unhide">Show again</span>':'<span class="act" data-act="hide">Hide from my lists</span>'))+'</span>':'')+'</span></button>';
+  (manage?'<span class="acts">'+(x.custom?'<span class="act" data-act="edit">Edit</span><span class="act" data-act="del">Delete</span>':(S.hidden.indexOf(x.id)>-1?'<span class="act" data-act="unhide">Show again</span>':'<span class="act" data-act="hide">Hide from my lists</span>'))+'</span>':'')+'</span></div>';
 }
 function norm(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," "); }
 function matches(x,q){
@@ -942,10 +990,10 @@ function matches(x,q){
 }
 function filterFoods(tab,q,showHidden){
  q=(q||"").trim();
- return S.custom.concat(FOODS).filter(function(x){ var hid=S.hidden.indexOf(x.id)>-1; return (showHidden?hid:!hid) && (q ? true : (tab==="all"||(tab==="eye"?!!EYE[x.id]:x.g===tab))) && (!q || matches(x,q)); }).sort(function(m,n){ return (tab==="eye"&&!q) ? ((EYE[m.id]==="o"?0:1)-(EYE[n.id]==="o"?0:1)) : 0; });
+ return S.custom.concat(FOODS).filter(function(x){ var hid=S.hidden.indexOf(x.id)>-1; return (showHidden?hid:!hid) && (q ? true : (tab==="all"||(tab==="eye"?!!EYE[x.id]:(tab.charAt(0)==="L"?lightOf(x)===tab.charAt(1).toLowerCase():x.g===tab)))) && (!q || matches(x,q)); }).sort(function(m,n){ return (tab==="eye"&&!q) ? ((EYE[m.id]==="o"?0:1)-(EYE[n.id]==="o"?0:1)) : 0; });
 }
 function renderPicker(){
- renderTabs($("pickTabs"),pickTab);
+ $("pickTabs").innerHTML=chipsHTML(pickTab);
  var q=$("pickSearch").value;
  var meal=mealById(pickMeal), key=meal.snack?"snack":pickMeal;
  var favs=S.favs.filter(function(f){return f.meal===pickMeal || (meal.snack && (f.meal==="snack1"||f.meal==="snack2"));});
@@ -958,7 +1006,7 @@ function renderPicker(){
   h+='<details style="margin:6px 0 12px"><summary style="font-weight:700;cursor:pointer">Combinations that work ('+tpls.length+')</summary>'+tpls.map(function(t,ix){return tplRow(t.n+(t.fav?" ★":""),t.i,"tpl:"+key+":"+ix);}).join("")+'</details>';
  }
  $("pickFavs").innerHTML=h;
- $("pickTiles").innerHTML=filterFoods(pickTab,q).map(function(x){return tileHTML(x,false);}).join("") || '<p class="muted">No foods found.</p>';
+ var pl=filterFoods(pickTab,q); $("pickTiles").innerHTML=pl.length?sectionsHTML(sortByLight(pl),pickOpen,false,q.trim()):'<p class="muted">No foods found.</p>';
  $("pickOwn").style.display="block";
 }
 function tplRow(name,items,ref){
@@ -966,13 +1014,14 @@ function tplRow(name,items,ref){
  var pr=Math.round(items.reduce(function(s,p){return s+(F[p[0]]?F[p[0]].p*p[1]:0);},0));
  return '<div class="tpl"><div><div class="tt">'+esc(name)+'</div><div class="dots">'+dots+'</div><div class="tiny muted">≈'+pr+' g protein</div></div><button class="btn small" data-ref="'+ref+'">Add</button></div>';
 }
-$("pickTabs").addEventListener("click",function(e){var b=e.target.closest(".tab"); if(!b)return; pickTab=b.dataset.t; renderPicker();});
-function pickDo(){ if($("pickSearch").value.trim()) pickTab="all"; renderPicker(); }
+$("pickTabs").addEventListener("click",function(e){var b=e.target.closest(".fchip"); if(!b)return; pickTab=b.dataset.t; if(pickTab!=="all"){ ORDER.forEach(function(g){pickOpen[g]=1;}); } renderPicker();});
+$("pickTiles").addEventListener("click",function(e){var h=e.target.closest(".sechd"); if(!h) return; var g=h.dataset.sec; pickOpen[g]=!pickOpen[g]; renderPicker();});
+function pickDo(){ renderPicker(); }
 $("pickSearch").addEventListener("input",pickDo);
 $("pickSearch").addEventListener("search",pickDo);
 $("pickSearch").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); pickDo(); this.blur(); } });
 $("pickGo").onclick=function(){ pickDo(); $("pickSearch").blur(); };
-$("pickClr").onclick=function(){ $("pickSearch").value=""; pickTab="r"; renderPicker(); };
+$("pickClr").onclick=function(){ $("pickSearch").value=""; pickTab="all"; renderPicker(); };
 $("pickTiles").addEventListener("click",function(e){var b=e.target.closest(".tile"); if(!b)return; if(e.target.closest("[data-info]")){ b.classList.toggle("open"); return; } addToMeal(pickMeal,[[b.dataset.id,1]]); toast(F[b.dataset.id].n+" added"); });
 $("pickFavs").addEventListener("click",function(e){
  var rb=e.target.closest("button[data-rec]"); if(rb){ var rp=rb.dataset.rec.split(":"); openRecipe(rp[0],+rp[1],pickMeal); return; }
@@ -1051,26 +1100,28 @@ $("loadExample").onclick=function(){
 };
 
 /* ---------- FOODS VIEW ---------- */
-var foodTab="g", showHidden=false;
+var foodTab="all", showHidden=false, foodOpen={};
 function renderFoods(){
- renderTabs($("foodTabs"),foodTab);
+ $("foodTabs").innerHTML=chipsHTML(foodTab);
  var q=$("foodSearch").value;
  var gr=GROUPS[foodTab]||{};
  var nres=q?filterFoods(foodTab,q,showHidden).length:0;
  if(foodTab==="eye" && !q){ $("foodNote").innerHTML='<span class="pill" style="background:#e8f4f8;color:#1f6f86">Foods that support dry eyes</span><p style="margin:8px 0 0"><b>Omega-3:</b> oily fish (sardines, pilchards, mackerel, salmon, herring, trout, anchovies), flax, chia, walnuts, hemp, soy. <b>Vitamin A:</b> liver, eggs, orange and dark green vegetables, mango, melon, papaya. See the Guide tab for what the research says.</p>'; }
- else $("foodNote").innerHTML = q ? '<p class="sub" style="margin:0">'+nres+' food'+(nres===1?'':'s')+' found for “'+esc(q.trim())+'”</p>' : (foodTab!=="all") ? '<span class="pill '+foodTab+'">'+gr.badge+'</span><p style="margin:8px 0 0"><b>Portion:</b> '+gr.rule+'</p>' : '';
- $("foodTiles").innerHTML = filterFoods(foodTab,q,showHidden).map(function(x){return tileHTML(x,true);}).join("") || '<p class="muted">'+(showHidden?'No hidden foods here.':'No foods found.')+'</p>';
+ else $("foodNote").innerHTML = q ? '<p class="sub" style="margin:0">'+nres+' food'+(nres===1?'':'s')+' found for “'+esc(q.trim())+'”</p>' : (GROUPS[foodTab]) ? '<span class="pill '+foodTab+'">'+gr.badge+'</span><p style="margin:8px 0 0"><b>Portion:</b> '+gr.rule+'</p>' : '';
+ var fl=filterFoods(foodTab,q,showHidden);
+ $("foodTiles").innerHTML = fl.length ? sectionsHTML(sortByLight(fl), showHidden?{g:1,r:1,y:1,b:1,p:1}:foodOpen, true, q.trim()) : '<p class="muted">'+(showHidden?'No hidden foods here.':'No foods found.')+'</p>';
  var tb=$("toggleHidden"); tb.style.display=(S.hidden.length||showHidden)?"block":"none";
  tb.textContent = showHidden ? "Back to my food lists" : "Show hidden foods ("+S.hidden.length+")";
 }
 $("toggleHidden").onclick=function(){ showHidden=!showHidden; renderFoods(); };
-$("foodTabs").addEventListener("click",function(e){var b=e.target.closest(".tab"); if(!b)return; foodTab=b.dataset.t; renderFoods();});
-function foodDo(){ if($("foodSearch").value.trim()) foodTab="all"; renderFoods(); }
+$("foodTabs").addEventListener("click",function(e){var b=e.target.closest(".fchip"); if(!b)return; foodTab=b.dataset.t; if(foodTab!=="all"){ ORDER.forEach(function(g){foodOpen[g]=1;}); } renderFoods();});
+$("foodTiles").addEventListener("click",function(e){var h=e.target.closest(".sechd"); if(!h) return; var g=h.dataset.sec; foodOpen[g]=!foodOpen[g]; renderFoods();});
+function foodDo(){ renderFoods(); }
 $("foodSearch").addEventListener("input",foodDo);
 $("foodSearch").addEventListener("search",foodDo);
 $("foodSearch").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); foodDo(); this.blur(); } });
 $("foodGo").onclick=function(){ foodDo(); $("foodSearch").blur(); };
-$("foodClr").onclick=function(){ $("foodSearch").value=""; foodTab="g"; renderFoods(); };
+$("foodClr").onclick=function(){ $("foodSearch").value=""; renderFoods(); };
 $("foodTiles").addEventListener("click",function(e){
  var b=e.target.closest(".tile"); if(!b) return;
  var act=e.target.closest("[data-act]");
@@ -1094,6 +1145,7 @@ function openFoodForm(x, after){
  function num(id,l,v){return '<div><label for="'+id+'">'+l+'</label><input id="'+id+'" type="number" inputmode="decimal" min="0" step="0.1" value="'+(v===""?"":v)+'"></div>';}
  dialog('<h3 style="font-size:18px;font-weight:800">'+(x?"Edit my food":"Add my own food")+'</h3><p class="sub">Copy the numbers from FatSecret or the pack label, for the portion you eat.</p>'+
   '<span class="flab">Colour</span><div class="cpick" id="cfG">'+cols+'</div>'+
+  '<label class="flab" for="cfL">Traffic light</label><select id="cfL">'+["g","o","r"].map(function(l){return '<option value="'+l+'"'+((e.light||"o")===l?" selected":"")+'>'+LIGHT_NAME[l]+'</option>';}).join("")+'</select>'+
   '<label class="flab" for="cfN">Food name</label><input id="cfN" maxlength="60" placeholder="e.g. Woolworths chicken strips" value="'+esc(e.n||"")+'">'+
   '<div class="formgrid"><div><label for="cfH">Hand portion</label><select id="cfH">'+["palm","fist","cup","thumb","other"].map(function(h){return '<option value="'+h+'"'+(e.hand===h?" selected":"")+'>'+(HAND_TXT[h]||"Other")+'</option>';}).join("")+'</select></div>'+
   '<div><label for="cfP">Portion name</label><input id="cfP" maxlength="30" value="'+esc(e.hp||"")+'" placeholder="e.g. 1 slice"></div></div>'+
@@ -1112,6 +1164,7 @@ function openFoodForm(x, after){
   for(var k in vals){ if(vals[k]===null){ $("cfErr").textContent="Numbers only, no minus signs."; return false; } }
   if(vals.fb>vals.c && vals.c>0){ $("cfErr").textContent="Fibre cannot be more than carbs. FatSecret lists fibre as part of carbs."; return false; }
   var food={id:x?x.id:"u"+Date.now().toString(36),custom:1,g:g,n:n,hand:$("cfH").value,hp:hp,w:w||"1 portion",kcal:vals.kcal,p:vals.p,c:vals.c,fb:vals.fb,f:vals.f};
+  food.light=$("cfL").value;
   if($("cfFat").checked) food.fatty=1; if($("cfFr").checked) food.fruit=1;
   var nt=$("cfNote").value.trim(); if(nt) food.note=nt;
   if(x){ S.custom=S.custom.map(function(c){return c.id===x.id?food:c;}); } else S.custom.unshift(food);
