@@ -131,6 +131,8 @@ body.dark .qty button.rm{background:#3a2a1f}
 .msg{font-size:15px;line-height:1.4;padding:9px 12px;border-radius:12px;background:var(--tip);border:1px solid var(--line);color:var(--ink)}
 .msg.ok{color:var(--ink);border-left:5px solid var(--ok)} .msg.warn{color:var(--ink);background:#fff6ee;border-left:5px solid var(--warn)} .msg.info{color:var(--ink);border-left:5px solid var(--b-dot)}
 body.dark .msg.warn{background:#3a2a1f}
+.mealfoot .footbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.mealfoot .footbtns .btn{width:100%;white-space:nowrap}
 .mealfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap}
 .mealsum{font-size:13px;color:var(--soft)}
 .empty{font-size:14px;color:var(--soft);padding:10px;border:1.5px dashed var(--line);border-radius:14px;text-align:center}
@@ -370,7 +372,6 @@ nav.bottom button.on{color:var(--ink)}
       <div id="pickFavs"></div>
       <div class="tiles" id="pickTiles"></div>
       <button class="btn ghost" id="pickOwn" style="width:100%;margin-top:14px">Can't find it? + Add my own food</button>
-      <button class="btn purple" id="pickRec" style="width:100%;margin-top:8px">🍲 Build a recipe and add it</button>
     </div>
   </div>
 </div>
@@ -1172,7 +1173,7 @@ function renderToday(){
    '<div class="items">'+list+'</div><div class="msgs">'+msgs+'</div>'+
    '<label class="movechk"><input type="checkbox" data-move="'+meal.id+'"'+((S.day.moved||{})[meal.id]?" checked":"")+'> <span>I moved after this meal <small>(e.g. 2 minutes on the rebounder)</small></span></label>'+
    '<div class="mealfoot"><span class="mealsum">'+(items.length?Math.round(t.p)+' g protein · '+r1(t.c)+' g carbs · '+r1(t.fb)+' g fibre · ≈'+Math.round(t.kcal)+' kcal':'')+'</span>'+
-   '<div class="row">'+(items.length?'<button class="btn ghost small" data-a="fav" data-m="'+meal.id+'">☆ Save</button>':'')+'<button class="btn purple small" data-a="quick" data-m="'+meal.id+'">⚡ Quick add</button><button class="btn small" data-a="add" data-m="'+meal.id+'">+ Add food</button></div></div></div>';
+   '<div class="footbtns">'+(items.length?'<button class="btn ghost small" data-a="fav" data-m="'+meal.id+'">☆ Save</button>':'')+'<button class="btn small" data-a="add" data-m="'+meal.id+'"'+(items.length?'':' style="grid-column:1 / -1"')+'>+ Add food</button><button class="btn purple small" data-a="quick" data-m="'+meal.id+'">⚡ Quick add</button><button class="btn purple small" data-a="rec" data-m="'+meal.id+'">🍲 Build a recipe</button></div></div></div>';
  }).join("");
  applyFolds();
 }
@@ -1205,6 +1206,7 @@ $("meals").addEventListener("click",function(e){
  var a=b.dataset.a, m=b.dataset.m, i=+b.dataset.i;
  if(a==="add") openPicker(m);
  else if(a==="quick") quickAdd(m);
+ else if(a==="rec") openRecipeBuilder(m,null);
  else if(a==="inc"){ S.day.meals[m][i].q=Math.min(5,S.day.meals[m][i].q+0.5); commit(); }
  else if(a==="dec"){ var it=S.day.meals[m][i]; if(it.q<=0.5) S.day.meals[m].splice(i,1); else it.q-=0.5; commit(); }
  else if(a==="rm"){ var gone=S.day.meals[m].splice(i,1)[0]; commit(); if(gone&&F[gone.id]) toast(F[gone.id].n+" removed"); }
@@ -1475,7 +1477,7 @@ function openFoodForm(x, after){
 }
 $("addMyFood").onclick=function(){ openFoodForm(null); };
 $("buildRec").onclick=function(){ openRecipeBuilder(null,null); };
-$("pickRec").onclick=function(){ openRecipeBuilder(pickMeal,null); };
+
 $("pickOwn").onclick=function(){ var m=pickMeal; openFoodForm(null,function(id){ addToMeal(m,[[id,1]]); }); };
 /* ---------- GUIDE VIEW ---------- */
 function renderGuide(){
