@@ -77,6 +77,18 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;p
 /* Meal */
 .meal h3{font-size:19px;font-weight:800;letter-spacing:.2px}
 .meal .aim{margin:6px 0 4px}
+.foldbtn{flex:0 0 auto;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:14px;color:var(--soft);margin-left:6px}
+.card > .row:first-child{flex-wrap:nowrap;align-items:center}
+.card > .row:first-child > .pill{margin-left:auto}
+.card > .row:first-child > h3{flex:1 1 auto;min-width:0}
+.fsum{display:none;font-size:13px;color:var(--soft);font-weight:600;margin-left:auto;white-space:nowrap}
+.card.folded{padding-top:10px;padding-bottom:10px}
+.card.folded > :not(:first-child){display:none}
+.card.folded > .row:first-child > .pill{display:none}
+.card.folded .fsum{display:inline}
+.motto .foldbtn{float:right;margin:-4px -6px 4px 8px;background:rgba(255,255,255,.7);border-color:transparent}
+.motto.mini{padding:8px 12px;font-size:13px;display:flex;align-items:center;justify-content:space-between}
+.motto.mini .foldbtn{float:none;margin:0}
 .motto{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--r-bg);color:var(--r-ink);font-weight:800;font-size:15px;line-height:1.4;white-space:pre-line}
 .stepbig{font-size:16px;font-weight:800;margin:6px 0}
 .week7{display:flex;gap:5px;margin:8px 0 2px}.week7 i{flex:1;height:10px;border-radius:5px;background:var(--chip);display:block}.week7 i.on{background:var(--ok)}
@@ -267,7 +279,8 @@ nav.bottom button.on{color:var(--ink)}
 <section class="view on" id="v-today">
   <div id="mottoBox"></div>
   <div class="card" id="stepToday"></div>
-  <div class="card">
+  <div class="card" id="totCard">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="font-size:17px;font-weight:800">Today's totals</h3></div>
     <div class="totals">
       <div class="ring" id="ring"></div>
       <div class="bars" id="bars"></div>
@@ -276,8 +289,8 @@ nav.bottom button.on{color:var(--ink)}
   </div>
   <div class="card" id="psyCard"></div>
   <div id="meals"></div>
-  <div class="card">
-    <h3 style="font-size:18px;font-weight:800">End of the day</h3>
+  <div class="card" id="endCard">
+    <div class="row" style="justify-content:space-between"><h3 style="font-size:18px;font-weight:800">End of the day</h3></div>
     <p class="sub">Log in FatSecret, tick your habits, then clear the day. Your totals are saved to your history.</p>
     <div class="grid2">
       <button class="btn ghost" id="copyDay">My day for FatSecret</button>
@@ -968,7 +981,8 @@ function daysBetween(a,b){ return Math.floor((new Date(b+"T00:00:00")-new Date(a
 function last7(){ var st=stepState(), out=[]; for(var i=6;i>=0;i--){ var d=new Date(S.day.date+"T00:00:00"); d.setDate(d.getDate()-i); var k=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); out.push(st.days.indexOf(k)>-1); } return out; }
 function renderMotto(){
  var m=S.set.mottoOff?"":(S.set.motto?S.set.motto:todaysMotto());
- $("mottoBox").innerHTML = m ? '<div class="motto">'+esc(m)+'</div>' : '';
+ if(!m){ $("mottoBox").innerHTML=''; return; }
+ $("mottoBox").innerHTML = isF("motto") ? '<div class="motto mini"><span>Daily reminder</span>'+foldBtn("motto")+'</div>' : '<div class="motto">'+foldBtn("motto")+esc(m)+'</div>';
 }
 function stepHTML(full){
  var st=stepState(), day=daysBetween(st.start,S.day.date)+1, done=st.days.indexOf(S.day.date)>-1, w=last7(), n=w.filter(Boolean).length;
@@ -984,7 +998,7 @@ function stepHTML(full){
  }
  return h;
 }
-function renderSteps(){ $("stepToday").innerHTML=stepHTML(false); $("stepCard").innerHTML=stepHTML(true); }
+function renderSteps(){ $("stepToday").innerHTML=stepHTML(false); $("stepCard").innerHTML=stepHTML(true); if($("meals").firstElementChild) applyFolds(); }
 function stepClick(e){
  var b=e.target.closest("[data-step]"); if(!b) return; var st=stepState(), a=b.dataset.step;
  if(a==="done"){ var i=st.days.indexOf(S.day.date); if(i>-1) st.days.splice(i,1); else st.days.push(S.day.date); save(); renderSteps(); if(i<0) toast("Small step done. Well done"); }
@@ -996,6 +1010,21 @@ function stepClick(e){
  }
 }
 document.addEventListener("click",function(e){ if(e.target.closest("#stepToday,#stepCard")) stepClick(e); });
+/* ---------- HIDE / SHOW CARDS ON TODAY ---------- */
+function isF(k){ return !!(S.fold&&S.fold[k]); }
+function foldBtn(k){ return '<button class="foldbtn" data-fold="'+k+'" aria-label="'+(isF(k)?"Show":"Hide")+'">'+(isF(k)?'▸':'▾')+'</button>'; }
+function decorate(card,k,sum){ if(!card||!card.firstElementChild) return; var hd=card.firstElementChild; var old=hd.querySelector(".foldbtn"); if(old) old.remove(); var os=hd.querySelector(".fsum"); if(os) os.remove();
+ hd.insertAdjacentHTML("beforeend",(sum?'<span class="fsum">'+sum+'</span>':'')+foldBtn(k)); card.classList.toggle("folded",isF(k)); }
+function applyFolds(){
+ var T=dayTotals(), st=stepState();
+ decorate($("stepToday"),"step",(st.days.indexOf(S.day.date)>-1?"✓ done today":"not done yet"));
+ decorate($("totCard"),"tot",Math.round(T.p)+"/"+S.set.protein+" g protein · "+Math.round(T.kcal)+" kcal");
+ decorate($("psyCard"),"psy",((S.day.psy||[]).length)+" of "+psyTarget()+" doses");
+ var cards=$("meals").querySelectorAll(".card.meal");
+ MEALS.forEach(function(m,i){ var it=S.day.meals[m.id], t=mealCalc(it); decorate(cards[i],"meal_"+m.id, it.length?(it.length+" food"+(it.length>1?"s":"")+" · "+Math.round(t.p)+" g P · "+Math.round(t.kcal)+" kcal"):"empty"); });
+ decorate($("endCard"),"end","");
+}
+document.addEventListener("click",function(e){ var b=e.target.closest("[data-fold]"); if(!b) return; e.stopPropagation(); S.fold=S.fold||{}; var k=b.dataset.fold; S.fold[k]=!S.fold[k]; save(); renderToday(); },true);
 /* ---------- RENDER TODAY ---------- */
 function renderToday(){
  renderPsy(); renderMotto(); renderSteps();
@@ -1051,6 +1080,7 @@ function renderToday(){
    '<div class="mealfoot"><span class="mealsum">'+(items.length?Math.round(t.p)+' g protein · '+r1(t.c)+' g carbs · '+r1(t.fb)+' g fibre · ≈'+Math.round(t.kcal)+' kcal':'')+'</span>'+
    '<div class="row">'+(items.length?'<button class="btn ghost small" data-a="fav" data-m="'+meal.id+'">☆ Save</button>':'')+'<button class="btn small" data-a="add" data-m="'+meal.id+'">+ Add food</button></div></div></div>';
  }).join("");
+ applyFolds();
 }
 
 $("bars").addEventListener("click",function(e){
