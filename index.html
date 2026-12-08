@@ -19,13 +19,14 @@
   --y-bg:#fdf1d4; --y-ink:#8a6412; --y-dot:#d19a1f;
   --b-bg:#e3edfb; --b-ink:#2f5b94; --b-dot:#3f73b8;
   --p-bg:#efe5f7; --p-ink:#6b4592; --p-dot:#8a5cb8;
+  --m-bg:#efece6; --m-ink:#5e5446; --m-dot:#8c7f6c;
   --ok:#2e7d4f; --warn:#b4541a; --info:#2f5b94;
   --radius:18px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04);
 }
 body.dark{
   --bg:#17181a; --card:#212226; --ink:#f1f1f1; --soft:#a9adb3; --line:#33353a; --chip:#2a2c30;
   --g-bg:#1f3322; --g-ink:#9bd6a0; --r-bg:#3a2224; --r-ink:#f2a2a6; --y-bg:#3a3020; --y-ink:#f0cf86;
-  --b-bg:#1f2b3d; --b-ink:#a6c6f2; --p-bg:#2f2439; --p-ink:#d2b5ee;
+  --b-bg:#1f2b3d; --b-ink:#a6c6f2; --p-bg:#2f2439; --p-ink:#d2b5ee; --m-bg:#2e2b26; --m-ink:#d9cfbf;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -89,6 +90,8 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;p
 .item.y{background:var(--y-bg)} .item.y .strip{background:var(--y-dot)} .item.y .nm{color:var(--y-ink)}
 .item.b{background:var(--b-bg)} .item.b .strip{background:var(--b-dot)} .item.b .nm{color:var(--b-ink)}
 .item.p{background:var(--p-bg)} .item.p .strip{background:var(--p-dot)} .item.p .nm{color:var(--p-ink)}
+.item.m{background:var(--m-bg)} .item.m .strip{background:var(--m-dot)} .item.m .nm{color:var(--m-ink)}
+.sechd.m{background:var(--m-bg);color:var(--m-ink)} .tile.m{background:var(--m-bg)} .frow.m .fn{color:var(--m-ink)}
 .item .nm{font-weight:700;font-size:15px}
 .item .meta{font-size:12.5px;color:var(--soft)}
 .qty{display:flex;align-items:center;gap:4px}
@@ -556,7 +559,45 @@ var FOODS = [
  {"id": "anch", "g": "r", "n": "Anchovies in oil (drained)", "hand": "other", "hp": "1 small tin", "w": "30 g", "fatty": 1, "note": "Very salty", "kcal": 63, "p": 8.7, "c": 0, "fb": 0, "f": 2.9},
  {"id": "tunast", "g": "r", "n": "Tuna steak (fresh)", "hand": "palm", "hp": "1 palm", "w": "100 g cooked", "kcal": 130, "p": 29.2, "c": 0, "fb": 0, "f": 0.6},
  {"id": "soyb", "g": "r", "n": "Soybeans", "hand": "cup", "hp": "1/2 cupped hand", "w": "50 g cooked", "note": "Count its carbs too", "kcal": 86, "p": 9.1, "c": 4.2, "fb": 3, "f": 4.5},
- {"id": "hemp", "g": "b", "n": "Hemp seeds", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "10 g", "kcal": 55, "p": 3.2, "c": 0.9, "fb": 0.4, "f": 4.9}
+ {"id": "hemp", "g": "b", "n": "Hemp seeds", "hand": "thumb", "hp": "1 thumb (1 tbsp)", "w": "10 g", "kcal": 55, "p": 3.2, "c": 0.9, "fb": 0.4, "f": 4.9},
+ {"id": "stew", "g": "m", "n": "Beef stew (home-made, lean)", "hand": "fist", "hp": "1 cup", "w": "250 g", "kcal": 250, "p": 22, "c": 15, "fb": 3, "f": 11, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"r": 1, "g": 0.5, "y": 0.5}, "light": "o"},
+ {"id": "curry", "g": "m", "n": "Chicken curry (home-made)", "hand": "fist", "hp": "1 cup", "w": "250 g", "kcal": 280, "p": 25, "c": 10, "fb": 2, "f": 15, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret. Rice not included", "mix": {"r": 1, "g": 0.5}, "light": "o"},
+ {"id": "bobo", "g": "m", "n": "Bobotie", "hand": "palm", "hp": "1 palm-sized slice", "w": "150 g", "kcal": 270, "p": 17, "c": 10, "fb": 1, "f": 17, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"r": 1, "y": 0.5}, "fatty": 1, "light": "o"},
+ {"id": "cpie", "g": "m", "n": "Cottage pie", "hand": "fist", "hp": "1 cup", "w": "250 g", "kcal": 300, "p": 18, "c": 25, "fb": 3, "f": 14, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"r": 1, "y": 1}, "light": "o"},
+ {"id": "bolog", "g": "m", "n": "Spaghetti bolognese", "hand": "fist", "hp": "1 plate (pasta + sauce)", "w": "300 g", "kcal": 420, "p": 24, "c": 50, "fb": 5, "f": 13, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"r": 1, "y": 2, "g": 0.5}, "light": "o"},
+ {"id": "vsoup", "g": "m", "n": "Vegetable soup (home-made)", "hand": "fist", "hp": "1 bowl", "w": "250 ml", "kcal": 80, "p": 3, "c": 12, "fb": 3, "f": 2, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"g": 1}, "light": "g"},
+ {"id": "lsoup", "g": "m", "n": "Lentil soup (home-made)", "hand": "fist", "hp": "1 bowl", "w": "250 ml", "kcal": 180, "p": 10, "c": 25, "fb": 7, "f": 4, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"y": 1, "g": 0.5}, "light": "o"},
+ {"id": "csand", "g": "m", "n": "Chicken mayo sandwich (2 slices)", "hand": "other", "hp": "1 sandwich", "w": "150 g", "kcal": 380, "p": 22, "c": 30, "fb": 3, "f": 19, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"r": 1, "y": 2, "b": 1}, "light": "o"},
+ {"id": "toastie", "g": "m", "n": "Toasted cheese and tomato sandwich", "hand": "other", "hp": "1 sandwich", "w": "120 g", "kcal": 360, "p": 15, "c": 30, "fb": 2, "f": 20, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"r": 0.5, "y": 2, "b": 1}, "light": "r"},
+ {"id": "wrapc", "g": "m", "n": "Chicken wrap (with salad)", "hand": "other", "hp": "1 wrap", "w": "200 g", "kcal": 400, "p": 26, "c": 38, "fb": 4, "f": 15, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"r": 1, "y": 1, "g": 0.5, "b": 0.5}, "light": "o"},
+ {"id": "pizza", "g": "m", "n": "Pizza (cheese, 1 slice of a large)", "hand": "other", "hp": "1 slice", "w": "107 g", "kcal": 285, "p": 12.2, "c": 35.7, "fb": 2.5, "f": 10.4, "mix": {"r": 0.5, "y": 1.5, "b": 1}, "light": "r"},
+ {"id": "cburg", "g": "m", "n": "Cheeseburger (takeaway, single)", "hand": "other", "hp": "1 burger", "w": "120 g", "kcal": 300, "p": 15, "c": 32, "fb": 1.5, "f": 13, "label": 1, "note": "Brands vary - check the label or FatSecret", "mix": {"r": 1, "y": 2, "b": 1}, "light": "r"},
+ {"id": "fries", "g": "m", "n": "Chips / French fries (takeaway, small)", "hand": "other", "hp": "1 small portion", "w": "80 g", "kcal": 250, "p": 2.7, "c": 32.8, "fb": 3, "f": 12, "mix": {"y": 2, "b": 1}, "light": "r"},
+ {"id": "fchick", "g": "m", "n": "Fried chicken (takeaway, 1 thigh piece)", "hand": "palm", "hp": "1 piece", "w": "120 g", "kcal": 280, "p": 19, "c": 8, "fb": 0.5, "f": 19, "label": 1, "note": "Brands vary - check the label or FatSecret", "mix": {"r": 1, "b": 1}, "fatty": 1, "light": "r"},
+ {"id": "nugg", "g": "m", "n": "Chicken nuggets (6 pieces)", "hand": "other", "hp": "6 pieces", "w": "96 g", "kcal": 270, "p": 15, "c": 16, "fb": 1, "f": 16, "label": 1, "note": "Brands vary - check the label or FatSecret", "mix": {"r": 1, "y": 1, "b": 1}, "light": "r"},
+ {"id": "shaw", "g": "m", "n": "Chicken shawarma wrap", "hand": "other", "hp": "1 wrap", "w": "250 g", "kcal": 500, "p": 30, "c": 45, "fb": 3, "f": 22, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"r": 1, "y": 2, "b": 1}, "light": "r"},
+ {"id": "sushi", "g": "m", "n": "Sushi (California roll, 6 pieces)", "hand": "other", "hp": "6 pieces", "w": "180 g", "kcal": 255, "p": 9, "c": 38, "fb": 3, "f": 7, "label": 1, "note": "Brands vary - check the label or FatSecret", "mix": {"y": 2, "r": 0.5}, "light": "o"},
+ {"id": "hotdog", "g": "m", "n": "Hot dog (sausage in a bun)", "hand": "other", "hp": "1 hot dog", "w": "100 g", "kcal": 242, "p": 10, "c": 18, "fb": 0.8, "f": 14.5, "mix": {"r": 0.5, "y": 1, "b": 1}, "light": "r"},
+ {"id": "wroll", "g": "m", "n": "Boerewors roll", "hand": "other", "hp": "1 roll", "w": "180 g", "kcal": 450, "p": 20, "c": 35, "fb": 2, "f": 26, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"r": 1, "y": 2, "b": 1}, "fatty": 1, "light": "r"},
+ {"id": "fishch", "g": "m", "n": "Fish and chips (takeaway)", "hand": "other", "hp": "1 portion", "w": "350 g", "kcal": 800, "p": 35, "c": 80, "fb": 7, "f": 38, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "mix": {"r": 1.5, "y": 4, "b": 2}, "light": "r"},
+ {"id": "wbr", "g": "y", "n": "White bread", "hand": "other", "hp": "1 slice", "w": "30 g", "kcal": 80, "p": 2.7, "c": 14.7, "fb": 0.8, "f": 1, "light": "o"},
+ {"id": "broll", "g": "y", "n": "Bread roll (white)", "hand": "other", "hp": "1 roll", "w": "60 g", "kcal": 167, "p": 5.7, "c": 29.6, "fb": 1.2, "f": 2.6, "light": "o"},
+ {"id": "cflk", "g": "y", "n": "Cornflakes", "hand": "cup", "hp": "1 cupped hand", "w": "30 g", "kcal": 107, "p": 2.2, "c": 25.2, "fb": 1, "f": 0.1, "light": "r", "note": "Add milk separately"},
+ {"id": "pcrisp", "g": "p", "n": "Potato crisps", "hand": "other", "hp": "1 small packet", "w": "30 g", "kcal": 161, "p": 2.1, "c": 15.9, "fb": 1.3, "f": 10.5, "light": "r"},
+ {"id": "marie", "g": "p", "n": "Marie biscuits", "hand": "other", "hp": "2 biscuits", "w": "14 g", "kcal": 62, "p": 1, "c": 10.5, "fb": 0.3, "f": 1.8, "label": 1, "note": "Brands vary - check the label or FatSecret", "light": "r"},
+ {"id": "diges", "g": "p", "n": "Digestive biscuit", "hand": "other", "hp": "1 biscuit", "w": "15 g", "kcal": 71, "p": 1, "c": 9.6, "fb": 0.5, "f": 3.1, "label": 1, "note": "Brands vary - check the label or FatSecret", "light": "r"},
+ {"id": "icecr", "g": "p", "n": "Ice cream (vanilla)", "hand": "other", "hp": "1 scoop", "w": "65 g", "kcal": 135, "p": 2.3, "c": 15.6, "fb": 0.5, "f": 7.2, "light": "r"},
+ {"id": "fyog", "g": "p", "n": "Fruit yoghurt (sweetened)", "hand": "fist", "hp": "1 tub", "w": "150 g", "kcal": 148, "p": 6, "c": 27.9, "fb": 0, "f": 1.7, "label": 1, "light": "o"},
+ {"id": "rais", "g": "p", "n": "Raisins", "hand": "other", "hp": "1 small handful", "w": "20 g", "kcal": 60, "p": 0.6, "c": 15.8, "fb": 0.7, "f": 0.1, "light": "r", "fruit": 1},
+ {"id": "cake", "g": "p", "n": "Cake (iced, 1 slice)", "hand": "other", "hp": "1 slice", "w": "80 g", "kcal": 300, "p": 3, "c": 45, "fb": 1, "f": 12, "label": 1, "note": "Estimate, recipes and portions vary - check FatSecret", "light": "r"},
+ {"id": "coffee", "g": "p", "n": "Black coffee or tea (no sugar)", "hand": "other", "hp": "1 mug", "w": "250 ml", "kcal": 2, "p": 0.3, "c": 0, "fb": 0, "f": 0, "light": "g"},
+ {"id": "rooib", "g": "p", "n": "Rooibos tea (no sugar)", "hand": "other", "hp": "1 mug", "w": "250 ml", "kcal": 2, "p": 0, "c": 0.3, "fb": 0, "f": 0, "light": "g"},
+ {"id": "capp", "g": "p", "n": "Cappuccino (full cream milk)", "hand": "other", "hp": "1 medium cup", "w": "250 ml", "kcal": 120, "p": 6.5, "c": 9.5, "fb": 0, "f": 6.5, "label": 1, "note": "Brands vary - check the label or FatSecret", "light": "o"},
+ {"id": "ojuice", "g": "p", "n": "Orange juice", "hand": "other", "hp": "1 glass", "w": "250 ml", "kcal": 112, "p": 1.8, "c": 26, "fb": 0.5, "f": 0.5, "light": "r"},
+ {"id": "cola", "g": "p", "n": "Cola (regular)", "hand": "other", "hp": "1 can", "w": "330 ml", "kcal": 139, "p": 0, "c": 35, "fb": 0, "f": 0, "light": "r"},
+ {"id": "colaz", "g": "p", "n": "Cola zero / diet", "hand": "other", "hp": "1 can", "w": "330 ml", "kcal": 1, "p": 0, "c": 0, "fb": 0, "f": 0, "light": "o"},
+ {"id": "beer", "g": "p", "n": "Beer (regular)", "hand": "other", "hp": "1 bottle", "w": "340 ml", "kcal": 153, "p": 1.6, "c": 12.6, "fb": 0, "f": 0, "light": "r", "note": "Point: reduce or eliminate alcohol"},
+ {"id": "water", "g": "p", "n": "Water / sparkling water", "hand": "other", "hp": "1 glass", "w": "250 ml", "kcal": 0, "p": 0, "c": 0, "fb": 0, "f": 0, "light": "g"}
 ];
 var F = {};
 /* Dry-eye support: o = omega-3 rich (oily fish, seeds, soy), a = vitamin A / beta-carotene rich */
@@ -569,9 +610,11 @@ var GROUPS = {
  r:{name:"RED",full:"Protein",why:"Muscle maintenance and satiety",badge:"Your most important food group",rule:"One palm at each main meal, plus a protein-rich snack. A palm of meat gives roughly 25-30 g protein."},
  y:{name:"YELLOW",full:"Carbohydrates",why:"Energy, in controlled portions",badge:"Portion controlled",rule:"Maximum 1 portion per meal, and you do not need one at every meal. Butternut, corn, potato and sweet potato count here, not as vegetables."},
  b:{name:"BLUE",full:"Healthy fats",why:"Essential fats and flavour",badge:"Measure carefully",rule:"A fatty protein (lamb, boerewors, salmon, thighs, burger, cheese) already has fat. You do not automatically need a blue tile. Nuts and seeds count as fats here."},
+ m:{name:"MIXED",full:"Meals and takeaways",why:"Mixed dishes, counted as their tiles",badge:"Mixed meals",rule:"Mixed meals count towards your protein, carb, veg and fat tiles by themselves. Home-made is usually lighter than takeaway."},
  p:{name:"PURPLE",full:"Fruit and extras",why:"Fruit, dairy and planned treats",badge:"Plan it, pair it",rule:"Fruit and dairy are not the same. Yoghurt adds protein, fruit adds carbs. Pair fruit with protein."}
 };
 var ORDER = ["g","r","y","b","p"];
+var LIST_ORDER = ["g","r","y","b","p","m"];
 
 var MEALS = [
  {id:"breakfast",n:"BREAKFAST",tag:"Build a protein-based breakfast",tagc:"g",aim:"1 Red · Green optional · Yellow optional · Blue only if needed",need:{r:1,g:0},main:1},
@@ -741,7 +784,7 @@ function mealCalc(items){
   var x=F[it.id]; if(!x) return; var q=it.q;
   t.kcal+=x.kcal*q; t.p+=x.p*q; t.c+=x.c*q; t.fb+=x.fb*q; t.f+=x.f*q;
   var tiles=q*(x.t||1);
-  if(x.g==="p") t.p2+=tiles; else t[x.g]+=tiles;
+  if(x.mix){ for(var k in x.mix) t[k]+=x.mix[k]*q; } else if(x.g==="p") t.p2+=tiles; else t[x.g]+=tiles;
   if(x.fatty) t.fatty+=q;
   if(x.fruit) t.fruit+=q;
  });
@@ -953,7 +996,7 @@ var FILTERS=[["all","All"],["Lg","Eat freely"],["Lo","Measure"],["Lr","Limit"],[
 function chipsHTML(cur){ return FILTERS.map(function(f){ return '<button class="fchip'+(cur===f[0]?" on":"")+'" data-t="'+f[0]+'">'+(f[0].charAt(0)==="L"?'<span class="ldot '+f[0].charAt(1).toLowerCase()+'"></span>':'')+f[1]+'</button>'; }).join(""); }
 function sectionsHTML(list, open, manage, q){
  var h='<div class="legend3"><span><span class="ldot g"></span> eat freely</span><span><span class="ldot o"></span> measure it</span><span><span class="ldot r"></span> limit, plan it</span></div>';
- ORDER.forEach(function(g){
+ LIST_ORDER.forEach(function(g){
   var items=list.filter(function(x){return x.g===g;}); if(!items.length) return;
   var isOpen = !!q || !!open[g];
   h+='<button class="sechd '+g+'" data-sec="'+g+'"><span>'+GROUPS[g].name.charAt(0)+GROUPS[g].name.slice(1).toLowerCase()+' · '+GROUPS[g].full+' ('+items.length+')</span><span>'+(isOpen?'▾':'▸')+'</span></button>';
@@ -1014,7 +1057,7 @@ function tplRow(name,items,ref){
  var pr=Math.round(items.reduce(function(s,p){return s+(F[p[0]]?F[p[0]].p*p[1]:0);},0));
  return '<div class="tpl"><div><div class="tt">'+esc(name)+'</div><div class="dots">'+dots+'</div><div class="tiny muted">≈'+pr+' g protein</div></div><button class="btn small" data-ref="'+ref+'">Add</button></div>';
 }
-$("pickTabs").addEventListener("click",function(e){var b=e.target.closest(".fchip"); if(!b)return; pickTab=b.dataset.t; if(pickTab!=="all"){ ORDER.forEach(function(g){pickOpen[g]=1;}); } renderPicker();});
+$("pickTabs").addEventListener("click",function(e){var b=e.target.closest(".fchip"); if(!b)return; pickTab=b.dataset.t; if(pickTab!=="all"){ LIST_ORDER.forEach(function(g){pickOpen[g]=1;}); } renderPicker();});
 $("pickTiles").addEventListener("click",function(e){var h=e.target.closest(".sechd"); if(!h) return; var g=h.dataset.sec; pickOpen[g]=!pickOpen[g]; renderPicker();});
 function pickDo(){ renderPicker(); }
 $("pickSearch").addEventListener("input",pickDo);
@@ -1109,12 +1152,12 @@ function renderFoods(){
  if(foodTab==="eye" && !q){ $("foodNote").innerHTML='<span class="pill" style="background:#e8f4f8;color:#1f6f86">Foods that support dry eyes</span><p style="margin:8px 0 0"><b>Omega-3:</b> oily fish (sardines, pilchards, mackerel, salmon, herring, trout, anchovies), flax, chia, walnuts, hemp, soy. <b>Vitamin A:</b> liver, eggs, orange and dark green vegetables, mango, melon, papaya. See the Guide tab for what the research says.</p>'; }
  else $("foodNote").innerHTML = q ? '<p class="sub" style="margin:0">'+nres+' food'+(nres===1?'':'s')+' found for “'+esc(q.trim())+'”</p>' : (GROUPS[foodTab]) ? '<span class="pill '+foodTab+'">'+gr.badge+'</span><p style="margin:8px 0 0"><b>Portion:</b> '+gr.rule+'</p>' : '';
  var fl=filterFoods(foodTab,q,showHidden);
- $("foodTiles").innerHTML = fl.length ? sectionsHTML(sortByLight(fl), showHidden?{g:1,r:1,y:1,b:1,p:1}:foodOpen, true, q.trim()) : '<p class="muted">'+(showHidden?'No hidden foods here.':'No foods found.')+'</p>';
+ $("foodTiles").innerHTML = fl.length ? sectionsHTML(sortByLight(fl), showHidden?{g:1,r:1,y:1,b:1,p:1,m:1}:foodOpen, true, q.trim()) : '<p class="muted">'+(showHidden?'No hidden foods here.':'No foods found.')+'</p>';
  var tb=$("toggleHidden"); tb.style.display=(S.hidden.length||showHidden)?"block":"none";
  tb.textContent = showHidden ? "Back to my food lists" : "Show hidden foods ("+S.hidden.length+")";
 }
 $("toggleHidden").onclick=function(){ showHidden=!showHidden; renderFoods(); };
-$("foodTabs").addEventListener("click",function(e){var b=e.target.closest(".fchip"); if(!b)return; foodTab=b.dataset.t; if(foodTab!=="all"){ ORDER.forEach(function(g){foodOpen[g]=1;}); } renderFoods();});
+$("foodTabs").addEventListener("click",function(e){var b=e.target.closest(".fchip"); if(!b)return; foodTab=b.dataset.t; if(foodTab!=="all"){ LIST_ORDER.forEach(function(g){foodOpen[g]=1;}); } renderFoods();});
 $("foodTiles").addEventListener("click",function(e){var h=e.target.closest(".sechd"); if(!h) return; var g=h.dataset.sec; foodOpen[g]=!foodOpen[g]; renderFoods();});
 function foodDo(){ renderFoods(); }
 $("foodSearch").addEventListener("input",foodDo);
