@@ -77,6 +77,9 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;p
 /* Meal */
 .meal h3{font-size:19px;font-weight:800;letter-spacing:.2px}
 .meal .aim{margin:6px 0 4px}
+.motto{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--r-bg);color:var(--r-ink);font-weight:800;font-size:15px;line-height:1.4;white-space:pre-line}
+.stepbig{font-size:16px;font-weight:800;margin:6px 0}
+.week7{display:flex;gap:5px;margin:8px 0 2px}.week7 i{flex:1;height:10px;border-radius:5px;background:var(--chip);display:block}.week7 i.on{background:var(--ok)}
 .hunger{font-size:13px;color:var(--b-ink);background:var(--b-bg);border-radius:10px;padding:6px 10px;margin:0 0 10px;display:inline-block}
 .counters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .ctr{font-size:13px;font-weight:700;border-radius:10px;padding:5px 9px;display:flex;gap:5px;align-items:center}
@@ -262,6 +265,8 @@ nav.bottom button.on{color:var(--ink)}
 
 <!-- TODAY -->
 <section class="view on" id="v-today">
+  <div id="mottoBox"></div>
+  <div class="card" id="stepToday"></div>
   <div class="card">
     <div class="totals">
       <div class="ring" id="ring"></div>
@@ -302,6 +307,7 @@ nav.bottom button.on{color:var(--ink)}
 <section class="view" id="v-habits">
   <h2 class="sec-title">Daily habits</h2>
   <p class="sub">Check your choices at the end of each day.</p>
+  <div class="card" id="stepCard"></div>
   <div class="card">
     <div class="row" style="justify-content:space-between"><h3 style="font-size:17px;font-weight:800">Food selection checklist</h3><span class="pill b" id="foodHabCount"></span></div>
     <div class="prog"><div id="foodHabProg"></div></div>
@@ -639,7 +645,7 @@ var LIFE_HABITS = [
  {id:"full",t:"Stopped before I was full",h:"Eat until your hunger is gone, stop before you feel full"},
  {id:"pro",t:"Protein goal reached",h:"Ticks itself when your planner reaches your goal",auto:"protein"},
  {id:"mov",t:"Moved more today",h:"Start moving and raise the bar a little every week",auto:"steps"},
- {id:"walk",t:"Went for a 10-20 minute walk"},
+ {id:"walk",t:"10-20 minutes on the rebounder"},
  {id:"ex",t:"Exercised 20 minutes today",h:"Any exercise you enjoy, 3 times a week",ex3:1},
  {id:"str",t:"Strength training today",h:"Or a planned rest day between sessions"},
  {id:"hiit",t:"HIIT session this week",h:"Once a week. Stays ticked until Monday",weekly:1},
@@ -880,9 +886,45 @@ var PSY_HOW='<ol class="clean" style="padding-left:20px"><li><b>Start small:</b>
  '<li><b>Taste:</b> add lemon or lime juice, or stir it into 170 g plain Greek yoghurt with a splash of water and eat it straight away.</li></ol>'+
  '<div class="msg warn" style="margin-top:8px">'+PSY_SAFE+'</div>'+
  '<p class="tiny muted" style="margin:8px 0 0">Safety rules from US over-the-counter psyllium labels (DailyMed). Ask your doctor or pharmacist if you take regular medicines.</p>';
+/* ---------- DAILY REMINDER + SMALL STEPS ---------- */
+var MOTTO_DEFAULT="DO IT FOR YOUR ELDERLY SELF ... LOCK THE FUCK IN!!!! It's NOT an option!! You HAVE to eat right, work out, get check ups at the doctors. You only have ONE body!!";
+var STEPS=["Bounce 2 minutes on the rebounder after one meal a day","Start every meal with your protein","Bounce 2 minutes on the rebounder after two meals a day","Drink a glass of water before each meal","Put your fork down between bites at dinner","10 minutes on the rebounder once a day","Plan tomorrow's snacks tonight","15 minutes on the rebounder once a day","Stop eating when you are no longer hungry, not when the plate is empty","20 minutes on the rebounder, 3 days a week","Plan one treat a week instead of unplanned ones","10 minutes of strength exercise, twice a week"];
+function stepState(){ if(!S.step) S.step={idx:0,start:S.day.date,days:[]}; return S.step; }
+function daysBetween(a,b){ return Math.floor((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000); }
+function last7(){ var st=stepState(), out=[]; for(var i=6;i>=0;i--){ var d=new Date(S.day.date+"T00:00:00"); d.setDate(d.getDate()-i); var k=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); out.push(st.days.indexOf(k)>-1); } return out; }
+function renderMotto(){
+ var m=(S.set.motto===undefined)?MOTTO_DEFAULT:S.set.motto;
+ $("mottoBox").innerHTML = m ? '<div class="motto">'+esc(m)+'</div>' : '';
+}
+function stepHTML(full){
+ var st=stepState(), day=daysBetween(st.start,S.day.date)+1, done=st.days.indexOf(S.day.date)>-1, w=last7(), n=w.filter(Boolean).length;
+ var h='<div class="row" style="justify-content:space-between"><h3 style="font-size:17px;font-weight:800">My small step</h3><span class="pill g">Step '+(st.idx+1)+' of '+STEPS.length+'</span></div>'+
+  '<div class="stepbig">'+esc(STEPS[st.idx])+'</div>'+
+  '<div class="tiny muted">'+(day>14?'14 days done':'Day '+day+' of 14')+' · done '+n+' of the last 7 days</div><div class="week7">'+w.map(function(x){return '<i class="'+(x?"on":"")+'"></i>';}).join("")+'</div>'+
+  '<div class="row" style="margin-top:10px"><button class="btn small'+(done?" ghost":"")+'" data-step="done">'+(done?"✓ Done today":"I did it today")+'</button>'+
+  (full?'<button class="btn ghost small" data-step="pick">Change step</button>':'')+'</div>';
+ if(full){
+  if(day>=14 && n>=5) h+='<div class="msg ok" style="margin-top:10px">This step is starting to feel normal. Ready for the next one?</div><button class="btn small" data-step="next" style="margin-top:8px">Next small step</button>';
+  else if(day>=14) h+='<div class="msg info" style="margin-top:10px">Not there yet, and that is fine. Stay on this step until it feels easy.</div>';
+  h+='<p class="tiny muted" style="margin:10px 0 0">One small change at a time. A missed day is normal, just do the step again tomorrow.</p>';
+ }
+ return h;
+}
+function renderSteps(){ $("stepToday").innerHTML=stepHTML(false); $("stepCard").innerHTML=stepHTML(true); }
+function stepClick(e){
+ var b=e.target.closest("[data-step]"); if(!b) return; var st=stepState(), a=b.dataset.step;
+ if(a==="done"){ var i=st.days.indexOf(S.day.date); if(i>-1) st.days.splice(i,1); else st.days.push(S.day.date); save(); renderSteps(); if(i<0) toast("Small step done. Well done"); }
+ else if(a==="next"){ st.idx=Math.min(STEPS.length-1,st.idx+1); st.start=S.day.date; st.days=[]; save(); renderSteps(); toast("New small step"); }
+ else if(a==="pick"){
+  dialog('<h3 style="font-size:18px;font-weight:800">Choose your small step</h3><p class="sub">Pick one that feels easy. Switching restarts its 14 days.</p><select id="stepSel">'+STEPS.map(function(t,i){return '<option value="'+i+'"'+(i===st.idx?" selected":"")+'>'+(i+1)+'. '+esc(t)+'</option>';}).join("")+'</select>',function(){
+   var v=+$("stepSel").value; if(v!==st.idx){ st.idx=v; st.start=S.day.date; st.days=[]; } save(); renderSteps();
+  },"Choose");
+ }
+}
+document.addEventListener("click",function(e){ if(e.target.closest("#stepToday,#stepCard")) stepClick(e); });
 /* ---------- RENDER TODAY ---------- */
 function renderToday(){
- renderPsy();
+ renderPsy(); renderMotto(); renderSteps();
  var d=new Date(); $("todayLbl").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
  var T=dayTotals(), st=S.set;
  var pct=Math.min(1,T.p/st.protein), R=50, C=2*Math.PI*R;
@@ -1249,7 +1291,7 @@ function renderGuide(){
  '<h2 class="sec-title">5 pillars of fat loss</h2><p class="sub">Nail the basics first. All 5 are on your Today card.</p><div class="card">'+
  [["Calories","Stay around your FatSecret calorie target. Set it with the ⚙ button."],["Protein","Reach your protein goal ("+S.set.protein+" g). Start every meal with a RED tile."],["Fibre","Aim for your fibre target ("+S.set.fibre+" g) with green tiles, berries, seeds, beans and lentils."],["Nutrient density","At least 4 green fists, 4 different vegetables or fruits, and no more than 2 extras a day."],["Steps","Type today's steps from your Galaxy Watch. Set your goal with the ⚙ button."]].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px"><b>'+t[0]+'</b><br><span class="muted">'+t[1]+'</span></div></div>';}).join("")+'</div>'+
  '<h2 class="sec-title">My daily habits</h2><div class="card">'+
- ["If you're not hungry, don't eat","Eat until your hunger is gone, stop before you are full","Prioritise protein throughout the day (at least "+S.set.protein+" g)","Start moving and raise the bar every week","Go for a 10-20 minute walk","Exercise in any way you enjoy, 3 times a week for 20 minutes","Strength training program","One HIIT session per week","Drink water","Reduce or eliminate alcohol","Sleep at least 7 hours"].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px">'+t+'</div></div>';}).join("")+'</div>'+
+ ["If you're not hungry, don't eat","Eat until your hunger is gone, stop before you are full","Prioritise protein throughout the day (at least "+S.set.protein+" g)","Start moving and raise the bar every week","10-20 minutes on the rebounder","Exercise in any way you enjoy, 3 times a week for 20 minutes","Strength training program","One HIIT session per week","Drink water","Reduce or eliminate alcohol","Sleep at least 7 hours"].map(function(t,i){return '<div class="pillar"><span class="n">'+(i+1)+'</span><div style="padding-top:5px">'+t+'</div></div>';}).join("")+'</div>'+
  '<h2 class="sec-title">Psyllium husk</h2><div class="card">'+PSY_HOW+'</div>'+
  '<h2 class="sec-title">Foods for dry eyes</h2><div class="card">'+
  '<p style="margin:0 0 8px">Tap the <b>Dry eyes</b> tab in Foods to see them all. Each one has an “Eyes” tag.</p>'+
@@ -1328,6 +1370,8 @@ $("setBtn").onclick=function(){
   '<p class="tiny muted" style="margin:4px 0 0">25 g a day is the adult adequate intake set by the European Food Safety Authority (EFSA).</p>'+
   '<label class="tiny muted" style="display:block;margin-top:10px">Daily carb limit, total carbs (g)</label><input id="sC" type="number" inputmode="numeric" min="20" max="300" value="'+st.carbs+'">'+
   '<p class="tiny muted" style="margin:4px 0 0">There is no single official low-carb number. Choose a limit that suits you, and check with your doctor if you take diabetes medication.</p>'+
+  '<label class="tiny muted" style="display:block;margin-top:10px">My daily reminder (top of Today)</label><textarea id="sM" rows="3" style="width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink)">'+esc(st.motto===undefined?MOTTO_DEFAULT:st.motto)+'</textarea>'+
+  '<p class="tiny muted" style="margin:4px 0 0">Leave it empty to hide it.</p>'+
   '<label class="tiny muted" style="display:block;margin-top:10px">Daily calorie target (kcal)</label><input id="sK" type="number" inputmode="numeric" min="800" max="4000" value="'+(st.kcal||"")+'" placeholder="Type your FatSecret goal">'+
   '<p class="tiny muted" style="margin:4px 0 0">Use the daily calorie goal from FatSecret. Leave empty for no target.</p>'+
   '<label class="tiny muted" style="display:block;margin-top:10px">Daily fat target (g)</label><input id="sFat" type="number" inputmode="numeric" min="20" max="200" value="'+(st.fat||"")+'" placeholder="Type your FatSecret fat goal">'+
@@ -1337,6 +1381,7 @@ $("setBtn").onclick=function(){
   var p=+$("sP").value, f=+$("sF").value, c=+$("sC").value, kv=$("sK").value.trim(), sv=$("sS").value.trim();
   if(p>=40&&p<=250) st.protein=p; if(f>=10&&f<=60) st.fibre=f; if(c>=20&&c<=300) st.carbs=c;
   if(kv===""){ delete st.kcal; } else if(+kv>=800&&+kv<=4000){ st.kcal=Math.round(+kv); }
+  st.motto=$("sM").value.trim();
   var fv=$("sFat").value.trim(); if(fv===""){ delete st.fat; } else if(+fv>=20&&+fv<=200){ st.fat=Math.round(+fv); }
   if(sv===""){ delete st.steps; } else if(+sv>=1000&&+sv<=40000){ st.steps=Math.round(+sv); }
   save(); renderAll(); toast("Targets saved");
