@@ -636,7 +636,16 @@ var FOODS = [
  {"id": "perif", "g": "m", "n": "Peri-peri chicken breast fillet", "hand": "palm", "hp": "1 big palm", "w": "150 g", "kcal": 230, "p": 42, "c": 2, "fb": 0, "f": 6, "label": 1, "note": "Estimate, restaurants vary a lot - check FatSecret", "light": "g", "mix": {"r": 1.5}, "swap": "Great choice. Sides: salad or veg"},
  {"id": "naan", "g": "y", "n": "Naan bread", "hand": "other", "hp": "1 naan", "w": "90 g", "kcal": 260, "p": 8, "c": 45, "fb": 2, "f": 5, "label": 1, "note": "Estimate, restaurants vary a lot - check FatSecret", "light": "r", "swap": "Roti or chapati instead"},
  {"id": "roti", "g": "y", "n": "Roti / chapati", "hand": "other", "hp": "1 roti", "w": "40 g", "kcal": 120, "p": 3.5, "c": 18, "fb": 2.5, "f": 4, "label": 1, "note": "Estimate, restaurants vary a lot - check FatSecret", "light": "o"},
- {"id": "sashimi", "g": "r", "n": "Salmon sashimi", "hand": "other", "hp": "6 slices", "w": "100 g", "kcal": 200, "p": 20, "c": 0, "fb": 0, "f": 13, "label": 1, "note": "Check FatSecret", "light": "o", "swap": "Great choice", "fatty": 1}
+ {"id": "sashimi", "g": "r", "n": "Salmon sashimi", "hand": "other", "hp": "6 slices", "w": "100 g", "kcal": 200, "p": 20, "c": 0, "fb": 0, "f": 13, "label": 1, "note": "Check FatSecret", "light": "o", "swap": "Great choice", "fatty": 1},
+ {"id": "almmilk", "g": "p", "n": "Almarai Full Fat Milk (fresh or long life)", "hand": "other", "hp": "1 glass", "w": "250 ml", "kcal": 157, "p": 8.3, "c": 12, "fb": 0, "f": 8, "light": "o", "note": "Almarai label values"},
+ {"id": "almskim", "g": "p", "n": "Almarai Skimmed Milk", "hand": "other", "hp": "1 glass", "w": "250 ml", "kcal": 74, "p": 5.6, "c": 10.6, "fb": 0, "f": 0.4, "light": "o", "note": "Same as the FatSecret entry"},
+ {"id": "almlaban", "g": "p", "n": "Almarai Fresh Laban Full Fat", "hand": "other", "hp": "1 glass", "w": "250 ml", "kcal": 156, "p": 8, "c": 12, "fb": 0, "f": 9, "light": "o", "note": "Same as the FatSecret entry"},
+ {"id": "almgreek", "g": "p", "n": "Almarai Greek Style Yoghurt Plain", "hand": "fist", "hp": "1 tub", "w": "150 g", "kcal": 208, "p": 10, "c": 13, "fb": 0, "f": 13, "light": "o", "note": "Almarai label: 208 kcal per tub. Full fat"},
+ {"id": "almyog", "g": "p", "n": "Almarai Full Fat Yoghurt", "hand": "fist", "hp": "1 tub", "w": "170 g", "kcal": 120, "p": 7, "c": 11, "fb": 0, "f": 5.5, "light": "o", "note": "Same as the FatSecret entry"},
+ {"id": "almlight", "g": "p", "n": "Almarai Natural Yoghurt Light", "hand": "fist", "hp": "1 tub", "w": "170 g", "kcal": 95, "p": 7.3, "c": 10.9, "fb": 0, "f": 2.6, "light": "g", "note": "Same as the FatSecret entry"},
+ {"id": "safikef", "g": "p", "n": "Al Safi Kefir Plain Full Fat", "hand": "other", "hp": "1 bottle", "w": "280 ml", "kcal": 162, "p": 9.2, "c": 10.6, "fb": 0, "f": 9.2, "light": "o", "label": 1, "note": "Estimate from typical full-fat kefir. Check your bottle and update with Edit if different"},
+ {"id": "arlapud", "g": "r", "n": "Arla Protein Pudding (chocolate or salted caramel)", "hand": "other", "hp": "1 pot", "w": "200 g", "kcal": 146, "p": 22, "c": 14.8, "fb": 0, "f": 3, "light": "o", "note": "Arla Middle East label. Hazelnut latte has 24 g protein"},
+ {"id": "arlayog", "g": "r", "n": "Arla Protein Yoghurt (fruit flavours)", "hand": "fist", "hp": "1 pot", "w": "150 g", "kcal": 99, "p": 14.9, "c": 8.4, "fb": 0, "f": 0.6, "light": "g", "note": "Arla Middle East label (strawberry 150 g). 200 g pots: about 140 kcal and 20 g protein"}
 ];
 var F = {};
 /* Dry-eye support: o = omega-3 rich (oily fish, seeds, soy), a = vitamin A / beta-carotene rich */
@@ -1111,7 +1120,7 @@ function sectionsHTML(list, open, manage, q){
  });
  return h;
 }
-function sortByLight(a){ var o={g:0,o:1,r:2}; return a.map(function(x,i){return [x,i];}).sort(function(m,n){ return (o[lightOf(m[0])]-o[lightOf(n[0])])||(m[1]-n[1]); }).map(function(z){return z[0];}); }
+function sortByLight(a){ return a.slice().sort(function(m,n){ return m.n.localeCompare(n.n,undefined,{sensitivity:"base"}); }); }
 function tileHTML(x, manage){
  var tags=[];
  if(x.custom) tags.push("My food");
