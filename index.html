@@ -77,6 +77,9 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;p
 /* Meal */
 .meal h3{font-size:19px;font-weight:800;letter-spacing:.2px}
 .meal .aim{margin:6px 0 4px}
+#stepToday,#totCard,#psyCard,#endCard,#meals .card.meal{border-left-width:6px;border-left-style:solid}
+#stepToday{border-left-color:var(--g-dot)} #totCard{border-left-color:var(--r-dot)} #psyCard{border-left-color:var(--p-dot)} #endCard{border-left-color:var(--b-dot)}
+#meals .mc-breakfast{border-left-color:var(--y-dot)} #meals .mc-lunch{border-left-color:var(--b-dot)} #meals .mc-snack1{border-left-color:var(--g-dot)} #meals .mc-dinner{border-left-color:var(--r-dot)} #meals .mc-snack2{border-left-color:var(--p-dot)}
 .foldbtn{flex:0 0 auto;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:14px;color:var(--soft);margin-left:6px}
 .card > .row:first-child{flex-wrap:nowrap;align-items:center}
 .card > .row:first-child > .pill{margin-left:auto}
@@ -1074,7 +1077,7 @@ function renderToday(){
     '<div class="qty"><button data-a="dec" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="Less">−</button><b>'+fmtQ(it.q)+'</b><button data-a="inc" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="More">+</button><button class="rm" data-a="rm" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="Remove">✕</button></div></div>';
   }).join("") : '<div class="empty">No tiles yet</div>';
   var msgs = mealMsgs(meal,items,t).map(function(x){return '<div class="msg '+x[0]+'">'+x[1]+'</div>';}).join("");
-  return '<div class="card meal"><div class="row" style="justify-content:space-between"><h3>'+meal.n+'</h3><span class="pill '+meal.tagc+'">'+meal.tag+'</span></div>'+
+  return '<div class="card meal mc-'+meal.id+'"><div class="row" style="justify-content:space-between"><h3>'+meal.n+'</h3><span class="pill '+meal.tagc+'">'+meal.tag+'</span></div>'+
    '<div class="aim sub">'+meal.aim+'</div><div class="hunger">'+(meal.snack?'Not hungry? Skip it.':'Not hungry? Wait. Eat until your hunger is gone, stop before you are full.')+'</div>'+(ctr?'<div class="counters">'+ctr+'</div>':'')+
    '<div class="items">'+list+'</div><div class="msgs">'+msgs+'</div>'+
    '<div class="mealfoot"><span class="mealsum">'+(items.length?Math.round(t.p)+' g protein · '+r1(t.c)+' g carbs · '+r1(t.fb)+' g fibre · ≈'+Math.round(t.kcal)+' kcal':'')+'</span>'+
