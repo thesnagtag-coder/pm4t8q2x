@@ -54,6 +54,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;p
 .btn.ghost{background:var(--b-bg);color:var(--b-ink);border:none}
 .btn.red{background:var(--r-bg);color:var(--r-ink)}
 .btn.purple{background:var(--p-bg);color:var(--p-ink)}
+.btn.yellow{background:var(--y-bg);color:var(--y-ink)}
 .btn.small{padding:8px 12px;font-size:14px;border-radius:12px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1173,7 +1174,7 @@ function renderToday(){
    '<div class="items">'+list+'</div><div class="msgs">'+msgs+'</div>'+
    '<label class="movechk"><input type="checkbox" data-move="'+meal.id+'"'+((S.day.moved||{})[meal.id]?" checked":"")+'> <span>I moved after this meal <small>(e.g. 2 minutes on the rebounder)</small></span></label>'+
    '<div class="mealfoot"><span class="mealsum">'+(items.length?Math.round(t.p)+' g protein · '+r1(t.c)+' g carbs · '+r1(t.fb)+' g fibre · ≈'+Math.round(t.kcal)+' kcal':'')+'</span>'+
-   '<div class="footbtns">'+(items.length?'<button class="btn ghost small" data-a="fav" data-m="'+meal.id+'">☆ Save</button>':'')+'<button class="btn small" data-a="add" data-m="'+meal.id+'"'+(items.length?'':' style="grid-column:1 / -1"')+'>+ Add food</button><button class="btn purple small" data-a="quick" data-m="'+meal.id+'">⚡ Quick add</button><button class="btn purple small" data-a="rec" data-m="'+meal.id+'">🍲 Build a recipe</button></div></div></div>';
+   '<div class="footbtns">'+(items.length?'<button class="btn ghost small" data-a="fav" data-m="'+meal.id+'">☆ Save</button>':'')+'<button class="btn small" data-a="add" data-m="'+meal.id+'"'+(items.length?'':' style="grid-column:1 / -1"')+'>+ Add food</button><button class="btn purple small" data-a="quick" data-m="'+meal.id+'">⚡ Quick add</button><button class="btn yellow small" data-a="rec" data-m="'+meal.id+'">🍲 Build a recipe</button></div></div></div>';
  }).join("");
  applyFolds();
 }
