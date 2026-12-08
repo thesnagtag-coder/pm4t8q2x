@@ -888,12 +888,43 @@ var PSY_HOW='<ol class="clean" style="padding-left:20px"><li><b>Start small:</b>
  '<p class="tiny muted" style="margin:8px 0 0">Safety rules from US over-the-counter psyllium labels (DailyMed). Ask your doctor or pharmacist if you take regular medicines.</p>';
 /* ---------- DAILY REMINDER + SMALL STEPS ---------- */
 var MOTTO_DEFAULT="DO IT FOR YOUR ELDERLY SELF ... LOCK THE FUCK IN!!!! It's NOT an option!! You HAVE to eat right, work out, get check ups at the doctors. You only have ONE body!!";
+var MOTTOS=[MOTTO_DEFAULT,
+"Your elderly self is counting on the choices you make today.",
+"You only have ONE body. Treat it like the only home you will ever live in.",
+"Small steps every day beat big promises every Monday.",
+"Not hungry? Don't eat. Hungry? Eat protein first.",
+"You don't have to feel like it. You just have to start.",
+"One good meal. Then another one. That is how it changes.",
+"Bounce first, scroll later.",
+"A bad meal is one meal, not a bad week. Next meal, back on track.",
+"Eat like the person you want to be in 10 years.",
+"Move today so you can still move at 80.",
+"Discipline is choosing what you want most over what you want now.",
+"Stop before you're full. Your body will thank you tonight.",
+"Water first. Then decide if you are really hungry.",
+"You are not on a diet. You are building your new normal.",
+"Book the check-up. Your future self says thank you.",
+"Strong legs, strong bones, strong you. Get on the rebounder.",
+"Progress, not perfection. Just do today's small step.",
+"Every palm of protein is a vote for the body you want.",
+"Comfort food comforts for 10 minutes. Feeling strong lasts all day.",
+"Be proud of the small wins. They add up.",
+"You've done hard things before. This is one more.",
+"Lock in for one day. Then do it again tomorrow.",
+"Plan the treat, enjoy the treat, move on.",
+"The best time to start was years ago. The second best time is this meal.",
+"Your body hears everything your mind says. Speak kindly, act firmly.",
+"Fill half your plate with green before anything else.",
+"Tired? 2 minutes on the rebounder. Then see how you feel.",
+"Healthy is not a punishment. It is how you take care of yourself.",
+"No one can do this for you. And that is the good news: you can."];
+function todaysMotto(){ var n=Math.floor(new Date(todayStr()+"T00:00:00").getTime()/86400000); return MOTTOS[((n%MOTTOS.length)+MOTTOS.length)%MOTTOS.length]; }
 var STEPS=["Bounce 2 minutes on the rebounder after one meal a day","Start every meal with your protein","Bounce 2 minutes on the rebounder after two meals a day","Drink a glass of water before each meal","Put your fork down between bites at dinner","10 minutes on the rebounder once a day","Plan tomorrow's snacks tonight","15 minutes on the rebounder once a day","Stop eating when you are no longer hungry, not when the plate is empty","20 minutes on the rebounder, 3 days a week","Plan one treat a week instead of unplanned ones","10 minutes of strength exercise, twice a week"];
 function stepState(){ if(!S.step) S.step={idx:0,start:S.day.date,days:[]}; return S.step; }
 function daysBetween(a,b){ return Math.floor((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000); }
 function last7(){ var st=stepState(), out=[]; for(var i=6;i>=0;i--){ var d=new Date(S.day.date+"T00:00:00"); d.setDate(d.getDate()-i); var k=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); out.push(st.days.indexOf(k)>-1); } return out; }
 function renderMotto(){
- var m=(S.set.motto===undefined)?MOTTO_DEFAULT:S.set.motto;
+ var m=S.set.mottoOff?"":(S.set.motto?S.set.motto:todaysMotto());
  $("mottoBox").innerHTML = m ? '<div class="motto">'+esc(m)+'</div>' : '';
 }
 function stepHTML(full){
@@ -1370,8 +1401,9 @@ $("setBtn").onclick=function(){
   '<p class="tiny muted" style="margin:4px 0 0">25 g a day is the adult adequate intake set by the European Food Safety Authority (EFSA).</p>'+
   '<label class="tiny muted" style="display:block;margin-top:10px">Daily carb limit, total carbs (g)</label><input id="sC" type="number" inputmode="numeric" min="20" max="300" value="'+st.carbs+'">'+
   '<p class="tiny muted" style="margin:4px 0 0">There is no single official low-carb number. Choose a limit that suits you, and check with your doctor if you take diabetes medication.</p>'+
-  '<label class="tiny muted" style="display:block;margin-top:10px">My daily reminder (top of Today)</label><textarea id="sM" rows="3" style="width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink)">'+esc(st.motto===undefined?MOTTO_DEFAULT:st.motto)+'</textarea>'+
-  '<p class="tiny muted" style="margin:4px 0 0">Leave it empty to hide it.</p>'+
+  '<label class="tiny muted" style="display:block;margin-top:10px">Daily reminder (top of Today)</label><select id="sMode"><option value="rot"'+(!st.mottoOff&&!st.motto?" selected":"")+'>A new message every day</option><option value="own"'+(st.motto&&!st.mottoOff?" selected":"")+'>Always my own message</option><option value="off"'+(st.mottoOff?" selected":"")+'>Hide the reminder</option></select>'+
+  '<textarea id="sM" rows="3" placeholder="Type your own message" style="width:100%;margin-top:6px;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink)">'+esc(st.motto||"")+'</textarea>'+
+  '<p class="tiny muted" style="margin:4px 0 0">Your own message is only used when you choose "Always my own message".</p>'+
   '<label class="tiny muted" style="display:block;margin-top:10px">Daily calorie target (kcal)</label><input id="sK" type="number" inputmode="numeric" min="800" max="4000" value="'+(st.kcal||"")+'" placeholder="Type your FatSecret goal">'+
   '<p class="tiny muted" style="margin:4px 0 0">Use the daily calorie goal from FatSecret. Leave empty for no target.</p>'+
   '<label class="tiny muted" style="display:block;margin-top:10px">Daily fat target (g)</label><input id="sFat" type="number" inputmode="numeric" min="20" max="200" value="'+(st.fat||"")+'" placeholder="Type your FatSecret fat goal">'+
@@ -1381,7 +1413,8 @@ $("setBtn").onclick=function(){
   var p=+$("sP").value, f=+$("sF").value, c=+$("sC").value, kv=$("sK").value.trim(), sv=$("sS").value.trim();
   if(p>=40&&p<=250) st.protein=p; if(f>=10&&f<=60) st.fibre=f; if(c>=20&&c<=300) st.carbs=c;
   if(kv===""){ delete st.kcal; } else if(+kv>=800&&+kv<=4000){ st.kcal=Math.round(+kv); }
-  st.motto=$("sM").value.trim();
+  var md=$("sMode").value, mt=$("sM").value.trim();
+  st.mottoOff = md==="off"; st.motto = (md==="own" && mt) ? mt : (md==="own"?MOTTO_DEFAULT:"");
   var fv=$("sFat").value.trim(); if(fv===""){ delete st.fat; } else if(+fv>=20&&+fv<=200){ st.fat=Math.round(+fv); }
   if(sv===""){ delete st.steps; } else if(+sv>=1000&&+sv<=40000){ st.steps=Math.round(+sv); }
   save(); renderAll(); toast("Targets saved");
