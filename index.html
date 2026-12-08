@@ -119,6 +119,8 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;p
 .sechd.m{background:var(--m-bg);color:var(--m-ink)} .tile.m{background:var(--m-bg)} .frow.m .fn{color:var(--m-ink)}
 .item .nm{font-weight:700;font-size:15px}
 .item .meta{font-size:12.5px;color:var(--soft)}
+.gbtn{white-space:nowrap;margin-top:6px;border:none;background:rgba(255,255,255,.75);color:var(--ink);font-weight:700;font-size:13px;padding:6px 10px;border-radius:9px;cursor:pointer}
+body.dark .gbtn{background:rgba(0,0,0,.25)}
 .qty{display:flex;align-items:center;gap:4px}
 .qty button{width:32px;height:32px;border-radius:10px;border:1px solid rgba(0,0,0,.08);background:var(--card);font-weight:800}
 .qty b{min-width:30px;text-align:center;font-size:14px}
@@ -1076,6 +1078,22 @@ function stepClick(e){
 document.addEventListener("click",function(e){ if(e.target.closest("#stepToday,#stepCard")) stepClick(e); });
 /* ---------- QUICK ADD + RECIPE BUILDER ---------- */
 function autoMix(p,c,f){ var m={}; if(p>=8) m.r=Math.round(p/25*2)/2||0.5; if(c>=8) m.y=Math.round(c/20*2)/2||0.5; if(f>=6) m.b=Math.round(f/10*2)/2||0.5; return m; }
+function unitW(x){ if(!x||x.quick||!x.w) return null; var m=String(x.w).match(/(\d+(?:\.\d+)?)\s*(g|ml)\b/); if(!m) return null; var n=parseFloat(m[1]); return n>0?{n:n,u:m[2]}:null; }
+function gramsFor(mealId,ix){
+ var it=S.day.meals[mealId][ix], x=F[it.id], uw=unitW(x); if(!uw) return;
+ var cur=Math.round(uw.n*it.q), unit=uw.u==="ml"?"ml":"grams";
+ dialog('<h3 style="font-size:18px;font-weight:800">⚖ '+esc(x.n)+'</h3><p class="sub">1 portion = '+esc(x.hp)+' ('+esc(x.w)+'). Type how much you ate and the app works out the portions.</p>'+
+  '<label class="flab" for="gIn">How many '+unit+' did you eat?</label><input id="gIn" type="number" inputmode="decimal" min="1" step="1" value="'+cur+'">'+
+  '<p class="tiny" id="gOut" style="margin:8px 0 0;font-weight:700"></p><p class="tiny" id="gErr" style="color:var(--warn);margin:6px 0 0"></p>',function(){
+  var v=parseFloat($("gIn").value);
+  if(isNaN(v)||v<=0){ $("gErr").textContent="Type a number bigger than 0."; return false; }
+  var q=Math.round(v/uw.n*100)/100;
+  if(q>20){ $("gErr").textContent="That is more than 20 portions. Check the number."; return false; }
+  it.q=Math.max(0.01,q); commit(); toast(Math.round(v)+" "+uw.u+" "+x.n+" saved");
+ },"Save");
+ function show(){ var v=parseFloat($("gIn").value), k=v/uw.n; $("gOut").textContent=(isNaN(v)||v<=0)?"":"= "+fmtQ(Math.round(k*100)/100)+" portions · "+Math.round(x.kcal*k)+" kcal · "+r1(x.p*k)+" g protein · "+r1(x.c*k)+" g carbs"; }
+ $("gIn").addEventListener("input",show); show(); setTimeout(function(){ try{$("gIn").select();}catch(e){} },50);
+}
 function numField(id,l){ return '<div><label for="'+id+'">'+l+'</label><input id="'+id+'" type="number" inputmode="decimal" min="0" step="0.1"></div>'; }
 function readNum(id){ var t=$(id).value.trim(); if(t==="") return 0; var f=parseFloat(t); return (isNaN(f)||f<0)?null:Math.round(f*10)/10; }
 function quickAdd(mealId){
@@ -1217,7 +1235,7 @@ function renderToday(){
   var ctr = ORDER.map(function(g){ var v=(g==="p")?t.p2:t[g]; return v? '<span class="ctr '+g+'">'+GROUPS[g].name.charAt(0)+' '+fmtQ(r1(v))+'</span>' : ''; }).join("");
   var list = items.length ? items.map(function(it,ix){
    var x=F[it.id]; if(!x) return "";
-   return '<div class="item '+x.g+'"><span class="strip"></span><div><div class="nm">'+esc(x.n)+'</div><div class="meta">'+fmtQ(it.q)+' × '+esc(x.hp)+' ('+esc(x.w)+') · '+Math.round(x.p*it.q)+' g protein · '+r1(x.c*it.q)+' g carbs</div></div>'+
+   return '<div class="item '+x.g+'"><span class="strip"></span><div><div class="nm">'+esc(x.n)+'</div><div class="meta">'+fmtQ(it.q)+' × '+esc(x.hp)+' ('+esc(x.w)+')'+(unitW(x)?' = <b>'+Math.round(unitW(x).n*it.q)+' '+unitW(x).u+'</b>':'')+' · '+Math.round(x.p*it.q)+' g protein · '+r1(x.c*it.q)+' g carbs</div>'+(unitW(x)?'<button class="gbtn" data-a="grams" data-m="'+meal.id+'" data-i="'+ix+'">⚖ Type '+(unitW(x).u==="ml"?"ml":"grams")+'</button>':'')+'</div>'+
     '<div class="qty"><button data-a="dec" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="Less">−</button><b>'+fmtQ(it.q)+'</b><button data-a="inc" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="More">+</button><button class="rm" data-a="rm" data-m="'+meal.id+'" data-i="'+ix+'" aria-label="Remove">✕</button></div></div>';
   }).join("") : '<div class="empty">No tiles yet</div>';
   var msgs = mealMsgs(meal,items,t).map(function(x){return '<div class="msg '+x[0]+'">'+x[1]+'</div>';}).join("");
@@ -1260,6 +1278,7 @@ $("meals").addEventListener("click",function(e){
  if(a==="add") openPicker(m);
  else if(a==="quick") quickAdd(m);
  else if(a==="rec") openRecipeBuilder(m,null);
+ else if(a==="grams") gramsFor(m,i);
  else if(a==="inc"){ S.day.meals[m][i].q=Math.min(5,S.day.meals[m][i].q+0.5); commit(); }
  else if(a==="dec"){ var it=S.day.meals[m][i]; if(it.q<=0.5) S.day.meals[m].splice(i,1); else it.q-=0.5; commit(); }
  else if(a==="rm"){ var gone=S.day.meals[m].splice(i,1)[0]; commit(); if(gone&&F[gone.id]) toast(F[gone.id].n+" removed"); }
