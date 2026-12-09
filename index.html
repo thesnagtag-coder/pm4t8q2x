@@ -1840,7 +1840,7 @@ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostn
    ===================================================================== */
 (function(){
 "use strict";
-var KEY="mealSudoku.v1", APPKEY="myPortionPlan.v1", LIBVER=1;
+var KEY="mealSudoku.v1", APPKEY="myPortionPlan.v1", LIBVER=2;
 var DEF_T={kcal:1500,p:135,c:60,f:80,fb:25};
 var USDA="USDA FoodData Central (SR Legacy)";
 function $(id){return document.getElementById(id);}
@@ -1926,11 +1926,11 @@ var DEF_ING=[
 function M(id,n,slot,pk,items,prep){return {id:id,n:n,slot:slot,pk:pk,items:items.map(function(x){return {i:x[0],min:x[1],max:x[2]};}),prep:prep,on:true};}
 var DEF_MEALS=[
  // BREAKFAST (no chicken)
- M("b1","Scrambled eggs with spinach and cheese","breakfast","egg",[["egg",100,200],["butr",5,10],["spin",30,90],["ched",0,30]],"Melt the butter in a pan on low heat. Wilt the spinach, add the beaten eggs and stir gently until just set. Sprinkle the cheese over and serve."),
- M("b2","Mushroom and tomato omelette with feta","breakfast","egg",[["egg",100,150],["butr",5,10],["mush",50,120],["toma",50,120],["feta",0,30]],"Fry the sliced mushrooms in the butter for 3 minutes. Pour in the beaten eggs, cook until almost set, add the tomato and feta, fold and serve."),
- M("b3","Veggie and cheese omelette","breakfast","egg",[["egg",100,150],["oil",5,10],["zucc",50,120],["pepp",30,80],["ched",10,30]],"Soften the grated courgette and chopped pepper in the oil. Add the beaten eggs, cook until set, top with cheese and fold."),
- M("b4","Boiled eggs with avocado and tomato","breakfast","egg",[["egg",100,150],["avo",50,100],["toma",50,120],["cuke",0,100]],"Boil the eggs for 9 to 10 minutes, cool in cold water and peel. Slice the avocado, tomato and cucumber and serve together."),
- M("b5","Smoked salmon scrambled eggs","breakfast","egg",[["egg",100,150],["butr",5,10],["smsal",25,75],["spin",30,90]],"Scramble the eggs in the butter on low heat. Fold in the smoked salmon at the end and serve on the wilted spinach."),
+ M("b1","Scrambled eggs with cheese","breakfast","egg",[["egg",100,200],["butr",5,10],["ched",10,30]],"Melt the butter in a pan on low heat. Add the beaten eggs and stir gently until just set. Sprinkle the cheese over and serve."),
+ M("b2","Feta omelette","breakfast","egg",[["egg",100,150],["butr",5,10],["feta",15,40]],"Melt the butter, pour in the beaten eggs and cook until almost set. Crumble the feta over, fold and serve."),
+ M("b3","Ham and cheese omelette","breakfast","egg",[["egg",100,150],["butr",5,10],["ham",25,60],["ched",10,25]],"Melt the butter, pour in the beaten eggs and cook until almost set. Add the chopped ham and cheese, fold and serve."),
+ M("b4","Boiled eggs with avocado","breakfast","egg",[["egg",100,150],["avo",50,100]],"Boil the eggs for 9 to 10 minutes, cool in cold water and peel. Serve with the sliced avocado."),
+ M("b5","Smoked salmon scrambled eggs","breakfast","egg",[["egg",100,150],["butr",5,10],["smsal",25,75]],"Scramble the eggs in the butter on low heat. Fold in the smoked salmon at the end and serve."),
  M("b6","Double-cream yoghurt bowl with berries and chia","breakfast","yog",[["dcy",150,250],["rasp",40,100],["chia",5,15],["whey",0,31]],"Stir the whey (if used) into the yoghurt until smooth. Top with the berries and sprinkle the chia seeds over."),
  M("b7","Greek yoghurt with oats and blueberries","breakfast","yog",[["gyog",150,300],["oats",20,40],["blue",40,80],["chia",0,12]],"Spoon the yoghurt into a bowl, add the oats, berries and chia. Leave 5 minutes so the oats soften, or mix the night before."),
  M("b8","Protein oats with raspberries","breakfast","oats",[["oats",30,45],["milk",100,200],["whey",20,31],["rasp",40,100],["chia",0,12]],"Cook the oats in the milk for 3 to 4 minutes, stirring. Take off the heat, stir in the whey, then top with raspberries and chia."),
@@ -1980,10 +1980,11 @@ var HAND_LBL={palm:["palm-sized portion","palm-sized portions"],fist:["fist-size
 
 /* ---------- STATE ---------- */
 var S;
-function fresh(){return {v:1,libVer:LIBVER,opts:{n:3,snacks:true,dessert:true},T:JSON.parse(JSON.stringify(DEF_T)),ing:JSON.parse(JSON.stringify(DEF_ING)),meals:JSON.parse(JSON.stringify(DEF_MEALS)),plan:null,hist:{},favM:[],favD:[]};}
+function fresh(){return {v:1,libVer:LIBVER,opts:{n:3,snacks:1,dessert:true},T:JSON.parse(JSON.stringify(DEF_T)),ing:JSON.parse(JSON.stringify(DEF_ING)),meals:JSON.parse(JSON.stringify(DEF_MEALS)),plan:null,hist:{},favM:[],favD:[]};}
 try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}
 if(!S||!S.ing||!S.meals){S=fresh();}
-S.opts=S.opts||{n:3,snacks:true,dessert:true}; S.T=S.T||JSON.parse(JSON.stringify(DEF_T)); S.hist=S.hist||{}; S.favM=S.favM||[]; S.favD=S.favD||[];
+S.opts=S.opts||{n:3,snacks:1,dessert:true}; if(S.opts.snacks===true) S.opts.snacks=1; if(S.opts.snacks===false) S.opts.snacks=0; S.T=S.T||JSON.parse(JSON.stringify(DEF_T)); S.hist=S.hist||{}; S.favM=S.favM||[]; S.favD=S.favD||[];
+if((S.libVer||1)<2){["b1","b2","b3","b4","b5"].forEach(function(id){var d=null; DEF_MEALS.forEach(function(m){if(m.id===id) d=JSON.parse(JSON.stringify(m));}); for(var i=0;i<S.meals.length;i++) if(S.meals[i].id===id){d.on=S.meals[i].on; S.meals[i]=d;}}); S.libVer=2; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 var storageOK=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true;}catch(e){storageOK=false;toast("Could not save - your browser storage is full or blocked");}}
 var IG={}; function rebuild(){IG={};S.ing.forEach(function(x){IG[x.id]=x;});}
@@ -2090,7 +2091,7 @@ function pick(pool,used){var c=pool.filter(function(m){return used.ids.indexOf(m
  for(var i=0;i<c.length;i++){r-=weight(c[i]); if(r<=0) return c[i];} return c[c.length-1];}
 function slotFromMeal(m,label,kind){return {label:label,kind:kind,mid:m.id,items:m.items.filter(function(it){return IG[it.i]&&IG[it.i].on!==false;}).map(function(it){return {i:it.i,min:it.min,max:it.max,g:it.min};})};}
 function layout(o){var L=[]; slotsFor(o.n).forEach(function(k,i){L.push({label:"Main Meal "+(i+1),kind:k});});
- if(o.snacks){var ns=o.n<=2?2:1; for(var i=0;i<ns;i++) L.push({label:ns>1?"Snack "+(i+1):"Snack",kind:"snack"});}
+ var ns=o.snacks===true?1:(+o.snacks||0); if(ns){for(var i=0;i<ns;i++) L.push({label:ns>1?"Snack "+(i+1):"Snack",kind:"snack"});}
  if(o.dessert) L.push({label:"Dessert",kind:"dessert"}); return L;}
 function candidate(o){var used={ids:[],pk:[]}, plan={date:todayStr(),opts:JSON.parse(JSON.stringify(o)),slots:[]}, err=null;
  layout(o).forEach(function(L){var m=pick(poolFor(L.kind),used); if(!m){err=L.label; return;} used.ids.push(m.id); used.pk.push(m.pk); if(m.slot==="snack") used.sn=(used.sn||[]).concat(reqIds(m)); plan.slots.push(slotFromMeal(m,L.label,L.kind));});
@@ -2145,11 +2146,11 @@ function render(anim){
  var o=S.opts, p=S.plan, h=[];
  h.push('<h2 class="mst">Meal Sudoku</h2><p class="mssub">One button plans your whole day of food, with exact grams for every ingredient.</p>');
  h.push('<div class="mscard msetup"><div class="mslbl">Main meals</div><div class="seg" id="msN">'+[1,2,3,4].map(function(n){return '<button data-n="'+n+'" class="'+(o.n===n?"on":"")+'">'+n+'</button>';}).join("")+'</div>'+
-  '<div class="seg2"><div><div class="mslbl">Snacks</div><div class="seg" id="msS"><button data-v="1" class="'+(o.snacks?"on":"")+'">Yes</button><button data-v="0" class="'+(!o.snacks?"on":"")+'">No</button></div></div>'+
+  '<div class="seg2"><div><div class="mslbl">Snacks</div><div class="seg" id="msS">'+[[0,"None"],[1,"1"],[2,"2"]].map(function(x){return '<button data-v="'+x[0]+'" class="'+((+o.snacks||0)===x[0]?"on":"")+'">'+x[1]+'</button>';}).join("")+'</div></div>'+
   '<div><div class="mslbl">Dessert</div><div class="seg" id="msD"><button data-v="1" class="'+(o.dessert?"on":"")+'">Yes</button><button data-v="0" class="'+(!o.dessert?"on":"")+'">No</button></div></div></div>'+
   '<button class="bigbtn" id="msGo">'+ico("dice")+(p?"RESHUFFLE MY DAY":"SHUFFLE MY DAY")+'</button>'+
   '<div class="minor"><button class="mbtn" id="msManage">Manage foods and settings</button></div>'+
-  (p?'<div class="stamp">'+(p.date===todayStr()?"Shuffled today":"This plan is from "+esc(niceDate(p.date))+" - reshuffle for today")+' · '+p.opts.n+' main meal'+(p.opts.n>1?"s":"")+(p.opts.snacks?", snacks":"")+(p.opts.dessert?", dessert":"")+'</div>':'')+
+  (p?'<div class="stamp">'+(p.date===todayStr()?"Shuffled today":"This plan is from "+esc(niceDate(p.date))+" - reshuffle for today")+' · '+p.opts.n+' main meal'+(p.opts.n>1?"s":"")+(+p.opts.snacks?", "+(+p.opts.snacks)+" snack"+(+p.opts.snacks>1?"s":""):"")+(p.opts.dessert?", dessert":"")+'</div>':'')+
   '</div>');
  if(p){
   var ev=evaluate(p), T=S.T, t=ev.tot;
@@ -2186,10 +2187,10 @@ function cardHTML(sl,si,anim){
  var m=mealById(sl.mid)||{n:"(meal removed)",prep:""}, mt=mealTot(sl), fav=S.favM.indexOf(sl.mid)>-1;
  var kindCls=sl.kind==="main"?"main":sl.kind;
  var h='<div class="mscard mcard k-'+kindCls+(anim?' ms-in':'')+'"'+(anim?' style="animation-delay:'+(si*70)+'ms"':'')+'><div class="mtop"><div><div class="mslot">'+esc(sl.label)+(sl.kind!=="snack"&&sl.kind!=="dessert"?' · '+SLOT_NAME[sl.kind]:'')+'</div><h3>'+esc(m.n)+'</h3></div>'+
-  '<div class="macts"><button class="ib'+(fav?" on":"")+'" data-fav="'+si+'" aria-label="Save favourite">'+(fav?"♥":"♡")+'</button><button class="ib" data-rep="'+si+'">Replace</button></div></div><div class="ings">';
+  '<div class="macts"><button class="ib'+(fav?" on":"")+'" data-fav="'+si+'" aria-label="Save favourite">'+(fav?"♥":"♡")+'</button><button class="ib" data-addf="'+si+'">+ Add</button><button class="ib" data-rep="'+si+'">Replace</button></div></div><div class="ings">';
  sl.items.forEach(function(it,ii){var g=IG[it.i]; if(!g) return; var L=line(it.i,it.g);
   if(it.g<=0) return; // optional ingredient set to 0 g is not shown
-  h+='<div class="ing"><div class="l1"><div class="nm">'+esc(g.n)+' <small>('+esc(g.prep)+')</small>'+(g.est?'<span class="est">check label</span>':'')+(it.lock?'<button class="lock" data-unlock="'+si+'.'+ii+'">set by you ✕</button>':'')+
+  h+='<div class="ing"><div class="l1"><div class="nm">'+esc(g.n)+' <small>('+esc(g.prep)+')</small>'+(g.est?'<span class="est">check label</span>':'')+(it.added?'<button class="lock" data-rmadd="'+si+'.'+ii+'">added by you ✕</button>':it.lock?'<button class="lock" data-unlock="'+si+'.'+ii+'">set by you ✕</button>':'')+
    '<div><span class="gr">'+fmt1(it.g)+' g</span> <span class="hp">('+esc(handText(g,it.g))+')</span></div></div>'+
    '<div class="adj"><button data-adj="'+si+'.'+ii+'.-1" aria-label="Less">−</button><button data-adj="'+si+'.'+ii+'.1" aria-label="More">+</button></div></div>'+
    '<div class="nu"><b>'+L.k+'</b> kcal · P <b>'+fmt1(L.p)+'</b> · C <b>'+fmt1(L.c)+'</b> · F <b>'+fmt1(L.f)+'</b> · Fibre <b>'+fmt1(L.fb)+'</b> g</div></div>';});
@@ -2204,13 +2205,15 @@ function cardHTML(sl,si,anim){
 function onClick(e){
  var b=e.target.closest("button"); if(!b||!root.contains(b)) return;
  if(b.parentNode.id==="msN"){S.opts.n=+b.dataset.n; save(); render(false); return;}
- if(b.parentNode.id==="msS"){S.opts.snacks=b.dataset.v==="1"; save(); render(false); return;}
+ if(b.parentNode.id==="msS"){S.opts.snacks=+b.dataset.v; save(); render(false); return;}
  if(b.parentNode.id==="msD"){S.opts.dessert=b.dataset.v==="1"; save(); render(false); return;}
  if(b.id==="msGo"){b.classList.add("spin"); b.disabled=true; setTimeout(function(){var ok=shuffleDay(); render(ok); if(ok) toast("New day shuffled");},30); return;}
  if(b.id==="msManage"){openManage("meals"); return;}
  if(b.id==="msCopy"){copyDay(); return;}
  if(b.id==="msToday"){useInToday(); return;}
  if(b.id==="msFavDay"){favDay(); return;}
+ if(b.dataset.addf!=null){addFood(+b.dataset.addf); return;}
+ if(b.dataset.rmadd){var ra=b.dataset.rmadd.split("."), gone=S.plan.slots[+ra[0]].items.splice(+ra[1],1)[0]; reopt(); toast((IG[gone.i]?IG[gone.i].n:"Food")+" removed - day recalculated"); return;}
  if(b.dataset.rep!=null){b.disabled=true; b.textContent="..."; setTimeout(function(){replaceSlot(+b.dataset.rep);},20); return;}
  if(b.dataset.fav!=null){var sl=S.plan.slots[+b.dataset.fav], i=S.favM.indexOf(sl.mid); if(i>-1){S.favM.splice(i,1);toast("Removed from favourites");} else {S.favM.push(sl.mid);toast("Saved as a favourite "+(sl.kind==="snack"?"snack":sl.kind==="dessert"?"dessert":"meal"));} save(); render(false); return;}
  if(b.dataset.adj){var a=b.dataset.adj.split("."), it=S.plan.slots[+a[0]].items[+a[1]], g=IG[it.i], st=(g.step||5), ng=r1(it.g+(+a[2])*st);
@@ -2219,6 +2222,28 @@ function onClick(e){
  if(b.dataset.unlock){var u=b.dataset.unlock.split("."); S.plan.slots[+u[0]].items[+u[1]].lock=false; reopt(); toast("Unlocked - portions recalculated"); return;}
 }
 
+
+/* ---------- ADD A FOOD TO ONE MEAL (e.g. leftovers) ---------- */
+function addFood(si){
+ var sl=S.plan.slots[si], m=mealById(sl.mid);
+ var list=S.ing.filter(function(g){return g.on!==false;}).sort(function(a,b){return a.n.localeCompare(b.n);});
+ dlg('<h3>Add a food to '+esc(m?m.n:sl.label)+'</h3><p class="sub">For leftovers or anything extra. The rest of the day is recalculated around it.</p>'+
+  '<label>Search</label><input id="afQ" type="search" placeholder="e.g. mince" autocomplete="off">'+
+  '<label>Food</label><select id="afSel" size="6" style="height:auto">'+list.map(function(g){return '<option value="'+g.id+'">'+esc(g.n)+' ('+esc(g.prep)+')</option>';}).join("")+'</select>'+
+  '<label>How many grams do you have? (weigh it in the state shown in brackets)</label><input id="afG" type="number" inputmode="decimal" placeholder="Leave empty and the app decides">'+
+  '<p class="tiny muted" style="margin:6px 0 0">Need a food that is not in the list? Add it under Manage foods and settings, then Ingredients.</p>',function(){
+   var id=$("afSel").value; if(!id) return err("Choose a food from the list.");
+   if(sl.items.some(function(it){return it.i===id;})) return err("That food is already in this meal. Use - and + on it instead.");
+   var g=IG[id], v=$("afG").value.trim(), gr=v===""?null:+v;
+   if(gr!==null&&(isNaN(gr)||gr<=0||gr>1000)) return err("Type grams between 1 and 1,000, or leave it empty.");
+   var it={i:id,min:Math.min(g.step||5,gr||5),max:Math.max(g.max,gr||0),g:gr||0,added:true};
+   if(gr!==null){it.lock=true;} else {it.min=g.min; it.g=g.min;}
+   sl.items.push(it); reopt(); toast(g.n+" added - day recalculated");
+  },"Add");
+ var q=$("afQ"), sel=$("afSel");
+ q.oninput=function(){var t=q.value.trim().toLowerCase(), first=null; Array.prototype.forEach.call(sel.options,function(o){var show=!t||o.text.toLowerCase().indexOf(t)>-1; o.hidden=!show; if(show&&!first) first=o;}); if(first) sel.value=first.value;};
+ setTimeout(function(){q.focus();},50);
+}
 
 /* ---------- USE THIS DAY IN TODAY ----------
  Each ingredient becomes a day food on the Today tab with Meal Sudoku's exact numbers.
