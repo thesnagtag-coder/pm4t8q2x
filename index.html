@@ -2186,12 +2186,12 @@ function render(anim){
   h.push(dashHTML(ev));
   h.push('<p class="tiny muted" style="margin:4px 4px 0">Tap any green ✎ grams to type your own weight. ✕ removes a food, + Add adds one.</p>');
   p.slots.forEach(function(sl,si){h.push(sl.kind==='drink'?drinkHTML(sl,si,anim):cardHTML(sl,si,anim));});
-  h.push('<div class="mscard">'+(S.hideOthers?'':'<button class="bigbtn" id="msToday" style="margin-top:0;font-size:16px;letter-spacing:.4px;padding:14px">Use this day in Today</button>')+'<div class="minor"'+(S.hideOthers?' style="margin-top:0"':'')+'><button class="mbtn" id="msCopy">Copy day for FatSecret</button><button class="mbtn te" id="msFavDay">♥ Save this day</button></div></div>');
+  h.push('<div class="mscard">'+(S.hideOthers?'':'<button class="bigbtn" id="msToday" style="margin-top:0;font-size:16px;letter-spacing:.4px;padding:14px">Use this day in Today</button>')+'<div class="minor"'+(S.hideOthers?' style="margin-top:0"':'')+'><button class="mbtn" id="msCopy">Copy day for FatSecret</button><button class="mbtn te" id="msFavDay">♥ Save this day</button></div><button class="mbtn full" id="msClear" style="margin-top:10px;color:var(--na);border-color:var(--na-bg);background:var(--na-bg)">🧹 Clear the day</button><p class="tiny muted" style="margin:6px 2px 0;text-align:center">Use after each day. Your foods, settings and saved days stay.</p></div>');
  } else {
   h.push('<div class="mscard"><p class="sub" style="margin:0">Choose your meals above and press <b>SHUFFLE MY DAY</b>. The app picks a varied day from your foods, then works out the grams of every ingredient together so the whole day fits your targets: '+
    S.T.kcal+' kcal, '+S.T.p+' g protein, '+S.T.c+' g total carbs, '+S.T.f+' g fat and at least '+S.T.fb+' g fibre.</p></div>');
  }
- h.push('<p class="foot2">Nutrition values come from USDA FoodData Central (per 100 g) or pack labels, as shown for each food in Manage foods. Foods marked "check label" are estimates. Hand portions are visual learning aids only - the gram weight is the instruction. Salt, pepper and dried herbs are not counted (a pinch is under 2 kcal).<br>App version 9 Dec 2026 (j)</p>');
+ h.push('<p class="foot2">Nutrition values come from USDA FoodData Central (per 100 g) or pack labels, as shown for each food in Manage foods. Foods marked "check label" are estimates. Hand portions are visual learning aids only - the gram weight is the instruction. Salt, pepper and dried herbs are not counted (a pinch is under 2 kcal).<br>App version 9 Dec 2026 (k)</p>');
  root.innerHTML=h.join("");
 }
 function dashHTML(ev){
@@ -2247,6 +2247,7 @@ function onClick(e){
  if(b.id==="msCopy"){copyDay(); return;}
  if(b.id==="msToday"){useInToday(); return;}
  if(b.id==="msFavDay"){favDay(); return;}
+ if(b.id==="msClear"){clearPlan(); return;}
  if(b.dataset.fix!=null){var fx=FIXES.list[+b.dataset.fix]; if(fx){S.plan=fx.plan; save(); render(false); toast(fx.done);} return;}
  if(b.dataset.gedit){ownGrams(b.dataset.gedit); return;}
  if(b.dataset.dadj){var nd=r1(S.drink.g+(+b.dataset.dadj)); if(nd<1||nd>15){toast("Psyllium: 1 to 15 g"); return;} S.drink.g=nd; reopt(); toast("Psyllium set to "+fmt1(nd)+" g - day recalculated"); return;}
@@ -2442,6 +2443,13 @@ function ensureDom(){
  var s=document.createElement("div"); s.className="overlay mso"; s.id="msOv"; s.innerHTML='<div class="sheet"><div class="sh-head"><div class="row"><h3 style="font-size:18px;font-weight:800;font-family:Georgia,serif">Manage Meal Sudoku</h3><button class="iconbtn" id="msOvX">Done</button></div><div class="mtabs" id="msTabs"></div></div><div class="sh-body" id="msBody"></div></div>'; document.body.appendChild(s);
  $("msOvX").onclick=closeManage;
  s.addEventListener("click",function(e){if(e.target===s) closeManage();});
+}
+function clearPlan(){
+ var ov=$("dlgOv"), d=$("dlg"); if(!ov||!d){ S.plan=null; save(); render(); return; }
+ d.innerHTML='<h3 style="font-size:18px;font-weight:800">🧹 Clear the day?</h3><p class="sub">This removes today\'s shuffled plan so you can start fresh tomorrow. Your foods, meals, settings and ♥ saved days are kept. Copy the day for FatSecret first if you still need it.</p><div class="grid2" style="margin-top:16px"><button class="btn ghost" id="msClNo">Cancel</button><button class="btn red" id="msClYes">Clear</button></div>';
+ ov.classList.add("on");
+ $("msClNo").onclick=function(){ov.classList.remove("on");};
+ $("msClYes").onclick=function(){ov.classList.remove("on"); S.plan=null; save(); render(); try{window.scrollTo(0,0);}catch(e){} toast("Day cleared - ready for a new day");};
 }
 function toast(t){var el=$("toast"); if(!el) return; el.textContent=t; el.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.remove("on");},2200);}
 function dlg(html,onOk,okLabel,okCls){ensureDom(); var D=$("msDlg");
