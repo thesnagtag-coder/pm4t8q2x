@@ -2183,13 +2183,14 @@ function render(anim){
    if(ev.anyNA) h.push('<div class="notice bad"><b>Your selected food combination cannot meet all daily targets within realistic portions.</b>Try another shuffle or change your meal selection. ('+esc(off.join("; "))+'.)</div>');
    else h.push('<div class="notice warn"><b>Close, but not every target is met.</b>'+esc(off.join("; "))+'. The portions are already balanced against your other targets. Try Reshuffle or Replace a meal for a better fit.</div>');}
   h.push(dashHTML(ev));
+  h.push('<p class="tiny muted" style="margin:4px 4px 0">Tap any green ✎ grams to type your own weight. ✕ removes a food, + Add adds one.</p>');
   p.slots.forEach(function(sl,si){h.push(sl.kind==='drink'?drinkHTML(sl,si,anim):cardHTML(sl,si,anim));});
   h.push('<div class="mscard">'+(S.hideOthers?'':'<button class="bigbtn" id="msToday" style="margin-top:0;font-size:16px;letter-spacing:.4px;padding:14px">Use this day in Today</button>')+'<div class="minor"'+(S.hideOthers?' style="margin-top:0"':'')+'><button class="mbtn" id="msCopy">Copy day for FatSecret</button><button class="mbtn te" id="msFavDay">♥ Save this day</button></div></div>');
  } else {
   h.push('<div class="mscard"><p class="sub" style="margin:0">Choose your meals above and press <b>SHUFFLE MY DAY</b>. The app picks a varied day from your foods, then works out the grams of every ingredient together so the whole day fits your targets: '+
    S.T.kcal+' kcal, '+S.T.p+' g protein, '+S.T.c+' g total carbs, '+S.T.f+' g fat and at least '+S.T.fb+' g fibre.</p></div>');
  }
- h.push('<p class="foot2">Nutrition values come from USDA FoodData Central (per 100 g) or pack labels, as shown for each food in Manage foods. Foods marked "check label" are estimates. Hand portions are visual learning aids only - the gram weight is the instruction. Salt, pepper and dried herbs are not counted (a pinch is under 2 kcal).</p>');
+ h.push('<p class="foot2">Nutrition values come from USDA FoodData Central (per 100 g) or pack labels, as shown for each food in Manage foods. Foods marked "check label" are estimates. Hand portions are visual learning aids only - the gram weight is the instruction. Salt, pepper and dried herbs are not counted (a pinch is under 2 kcal).<br>App version 9 Dec 2026 (h)</p>');
  root.innerHTML=h.join("");
 }
 function dashHTML(ev){
@@ -2208,7 +2209,7 @@ function dashHTML(ev){
 function drinkHTML(sl,si,anim){
  var it=sl.items[0], g=IG[it.i]; if(!g) return ""; var L=line(it.i,it.g);
  return '<div class="mscard mcard k-drink'+(anim?' ms-in':'')+'"'+(anim?' style="animation-delay:'+(si*70)+'ms"':'')+'><div class="mslot">'+esc(sl.label)+' · 15 to 30 minutes before</div><h3>Psyllium drink</h3><div class="ings"><div class="ing"><div class="nm">'+esc(g.n)+' <small>('+esc(g.prep)+')</small>'+(g.est?'<span class="est">check label</span>':'')+
-  '<div><span class="gr">'+fmt1(it.g)+' g</span> <span class="hp">('+esc(handText(g,it.g))+')</span></div></div><div class="nu"><b>'+L.k+'</b> kcal · P <b>'+fmt1(L.p)+'</b> · C <b>'+fmt1(L.c)+'</b> · F <b>'+fmt1(L.f)+'</b> · Fibre <b>'+fmt1(L.fb)+'</b> g</div></div></div>'+
+  '<div><button class="gr gedit" data-gedit="'+si+'.0" aria-label="Type my own grams">'+fmt1(it.g)+' g ✎</button> <span class="hp">('+esc(handText(g,it.g))+')</span></div></div><div class="nu"><b>'+L.k+'</b> kcal · P <b>'+fmt1(L.p)+'</b> · C <b>'+fmt1(L.c)+'</b> · F <b>'+fmt1(L.f)+'</b> · Fibre <b>'+fmt1(L.fb)+'</b> g</div></div></div>'+
   '<div class="tiny muted" style="line-height:1.45">Why here: '+(sl.why==="dinner"?"before dinner.":"this meal has 15 g or more carbs.")+'</div>'+
   '<details class="prep"><summary>How to take it safely</summary><p>Stir into a full glass (at least 250 ml) of cold water and drink straight away, before it thickens. Never swallow it dry. Keep it at least 2 hours away from any medicines.</p></details></div>';
 }
@@ -2263,7 +2264,8 @@ function ownGrams(key){
  dlg('<h3>'+esc(g.n)+'</h3><p class="sub">Type the grams you will really eat, weighed '+esc(g.prep)+'. The rest of the day is recalculated around it.</p>'+
   '<label>My grams</label><input id="ogG" type="number" inputmode="decimal" value="'+fmt1(it.g)+'">',function(){
    var v=+$("ogG").value; if(!(v>0&&v<=1000)) return err("Type grams between 1 and 1,000.");
-   v=r1(v); it.g=v; it.lock=true; if(v<it.min) it.min=v; if(v>it.max) it.max=v;
+   v=r1(v); if(S.plan.slots[+a[0]].kind==="drink"){if(v>15) return err("Psyllium: type 1 to 15 g."); S.drink.g=v; reopt(); toast("Psyllium set to "+fmt1(v)+" g in every drink"); return;}
+   it.g=v; it.lock=true; if(v<it.min) it.min=v; if(v>it.max) it.max=v;
    var g2=IG[it.i], over=g2.max&&v>g2.max;
    reopt(); toast(g.n+" set to "+fmt1(v)+" g - rest of the day recalculated"+(over?". That is more than the usual "+g2.max+" g":""));
   },"Save");
