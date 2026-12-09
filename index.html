@@ -388,6 +388,7 @@ body.dark .mso .addbtn{background:#2b3329;color:#8fc4a6}
 .ms .mcard.k-drink{border-left-color:#7f9c76;background:var(--cr)}
 body.ms-only nav.bottom,body.ms-only #setBtn{display:none}
 body.ms-only{padding-bottom:16px}
+.ms .adj button.rmi{color:var(--te);background:var(--te-bg);border-color:var(--te-bg)}
 </style>
 </head>
 <body>
@@ -2219,7 +2220,7 @@ function cardHTML(sl,si,anim){
   if(it.g<=0) return; // optional ingredient set to 0 g is not shown
   h+='<div class="ing"><div class="l1"><div class="nm">'+esc(g.n)+' <small>('+esc(g.prep)+')</small>'+(g.est?'<span class="est">check label</span>':'')+(it.added?'<button class="lock" data-rmadd="'+si+'.'+ii+'">added by you ✕</button>':it.lock?'<button class="lock" data-unlock="'+si+'.'+ii+'">set by you ✕</button>':'')+
    '<div><span class="gr">'+fmt1(it.g)+' g</span> <span class="hp">('+esc(handText(g,it.g))+')</span></div></div>'+
-   '<div class="adj"><button data-adj="'+si+'.'+ii+'.-1" aria-label="Less">−</button><button data-adj="'+si+'.'+ii+'.1" aria-label="More">+</button></div></div>'+
+   '<div class="adj"><button data-adj="'+si+'.'+ii+'.-1" aria-label="Less">−</button><button data-adj="'+si+'.'+ii+'.1" aria-label="More">+</button><button class="rmi" data-rmi="'+si+'.'+ii+'" aria-label="Remove">✕</button></div></div>'+
    '<div class="nu"><b>'+L.k+'</b> kcal · P <b>'+fmt1(L.p)+'</b> · C <b>'+fmt1(L.c)+'</b> · F <b>'+fmt1(L.f)+'</b> · Fibre <b>'+fmt1(L.fb)+'</b> g</div></div>';});
  var hidden=sl.items.filter(function(it){return it.g<=0&&IG[it.i];});
  h+='</div>'+(hidden.length?'<div class="tiny muted">Left out today (optional): '+hidden.map(function(it){return esc(IG[it.i].n);}).join(", ")+'</div>':'')+
@@ -2240,6 +2241,10 @@ function onClick(e){
  if(b.id==="msToday"){useInToday(); return;}
  if(b.id==="msFavDay"){favDay(); return;}
  if(b.dataset.addf!=null){addFood(+b.dataset.addf); return;}
+ if(b.dataset.rmi){var ri=b.dataset.rmi.split("."), rsl=S.plan.slots[+ri[0]], rg=rsl.items.splice(+ri[1],1)[0];
+  rsl.removed=(rsl.removed||[]).concat(rg.added?[]:[rg.i]); reopt();
+  toast((IG[rg.i]?IG[rg.i].n:"Food")+" removed from today - day recalculated"+(rsl.items.some(function(x){return x.g>0;})?"":". This meal is now empty, tap Replace"));
+  return;}
  if(b.dataset.rmadd){var ra=b.dataset.rmadd.split("."), gone=S.plan.slots[+ra[0]].items.splice(+ra[1],1)[0]; reopt(); toast((IG[gone.i]?IG[gone.i].n:"Food")+" removed - day recalculated"); return;}
  if(b.dataset.rep!=null){b.disabled=true; b.textContent="..."; setTimeout(function(){replaceSlot(+b.dataset.rep);},20); return;}
  if(b.dataset.fav!=null){var sl=S.plan.slots[+b.dataset.fav], i=S.favM.indexOf(sl.mid); if(i>-1){S.favM.splice(i,1);toast("Removed from favourites");} else {S.favM.push(sl.mid);toast("Saved as a favourite "+(sl.kind==="snack"?"snack":sl.kind==="dessert"?"dessert":"meal"));} save(); render(false); return;}
