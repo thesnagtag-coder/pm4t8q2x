@@ -2182,6 +2182,7 @@ function render(anim){
     return N.n+": "+nf(Math.abs(diff),N.u)+(diff<0?" below":" above")+" target";});
    if(ev.anyNA) h.push('<div class="notice bad"><b>Your selected food combination cannot meet all daily targets within realistic portions.</b>Try another shuffle or change your meal selection. ('+esc(off.join("; "))+'.)</div>');
    else h.push('<div class="notice warn"><b>Close, but not every target is met.</b>'+esc(off.join("; "))+'. The portions are already balanced against your other targets. Try Reshuffle or Replace a meal for a better fit.</div>');}
+  if(!ev.allOk) h.push(fixesHTML(ev));
   h.push(dashHTML(ev));
   h.push('<p class="tiny muted" style="margin:4px 4px 0">Tap any green ✎ grams to type your own weight. ✕ removes a food, + Add adds one.</p>');
   p.slots.forEach(function(sl,si){h.push(sl.kind==='drink'?drinkHTML(sl,si,anim):cardHTML(sl,si,anim));});
@@ -2190,7 +2191,7 @@ function render(anim){
   h.push('<div class="mscard"><p class="sub" style="margin:0">Choose your meals above and press <b>SHUFFLE MY DAY</b>. The app picks a varied day from your foods, then works out the grams of every ingredient together so the whole day fits your targets: '+
    S.T.kcal+' kcal, '+S.T.p+' g protein, '+S.T.c+' g total carbs, '+S.T.f+' g fat and at least '+S.T.fb+' g fibre.</p></div>');
  }
- h.push('<p class="foot2">Nutrition values come from USDA FoodData Central (per 100 g) or pack labels, as shown for each food in Manage foods. Foods marked "check label" are estimates. Hand portions are visual learning aids only - the gram weight is the instruction. Salt, pepper and dried herbs are not counted (a pinch is under 2 kcal).<br>App version 9 Dec 2026 (i)</p>');
+ h.push('<p class="foot2">Nutrition values come from USDA FoodData Central (per 100 g) or pack labels, as shown for each food in Manage foods. Foods marked "check label" are estimates. Hand portions are visual learning aids only - the gram weight is the instruction. Salt, pepper and dried herbs are not counted (a pinch is under 2 kcal).<br>App version 9 Dec 2026 (j)</p>');
  root.innerHTML=h.join("");
 }
 function dashHTML(ev){
@@ -2246,6 +2247,7 @@ function onClick(e){
  if(b.id==="msCopy"){copyDay(); return;}
  if(b.id==="msToday"){useInToday(); return;}
  if(b.id==="msFavDay"){favDay(); return;}
+ if(b.dataset.fix!=null){var fx=FIXES.list[+b.dataset.fix]; if(fx){S.plan=fx.plan; save(); render(false); toast(fx.done);} return;}
  if(b.dataset.gedit){ownGrams(b.dataset.gedit); return;}
  if(b.dataset.dadj){var nd=r1(S.drink.g+(+b.dataset.dadj)); if(nd<1||nd>15){toast("Psyllium: 1 to 15 g"); return;} S.drink.g=nd; reopt(); toast("Psyllium set to "+fmt1(nd)+" g - day recalculated"); return;}
  if(b.dataset.drm!=null){var dsl=S.plan.slots[+b.dataset.drm]; S.plan.noDrink=(S.plan.noDrink||[]).concat([dsl.before]); reopt(); toast("Psyllium drink removed for today - day recalculated"); return;}
@@ -2263,6 +2265,65 @@ function onClick(e){
  if(b.dataset.unlock){var u=b.dataset.unlock.split("."); S.plan.slots[+u[0]].items[+u[1]].lock=false; reopt(); toast("Unlocked - portions recalculated"); return;}
 }
 
+
+/* ---------- QUICK FIXES ----------
+ When a target is missed, the app tries adding one food to one meal (sized by the optimiser),
+ or removing one food, and shows the best real results. Nothing is guessed: each fix is calculated. */
+var FIXES={key:"",list:[]};
+// only suggest foods that make sense in that meal
+var SWEET_BASE=["dcy","gyog","oats","milk"], SWEET_OK=["dcy","gyog","oats","milk","whey","straw","blue","rasp","chia","cocoa","cinn","dchoc"];
+var BFAST_SAVOURY=["egg","ham","smsal","ched","feta","moz","mince","avo","butr","oil","toma"];
+function fits(sl,g){
+ var sweet=sl.items.some(function(it){return SWEET_BASE.indexOf(it.i)>-1;});
+ if(sweet) return SWEET_OK.indexOf(g.id)>-1;
+ if(SWEET_OK.indexOf(g.id)>-1) return false;
+ if(["bilt","vien","pick","hum"].indexOf(g.id)>-1&&sl.kind!=="snack") return false;
+ if(sl.kind==="breakfast") return BFAST_SAVOURY.indexOf(g.id)>-1; // no vegetables to prepare at breakfast
+ return true;
+}
+var NUT_WORD={kcal:"calories",p:"protein",c:"carbs",f:"fat",fb:"fibre"};
+function offScore(ev,T){var t=ev.tot,sc=0; NUT.forEach(function(N){var v=t[N.dk],tr=tol(N.k,T); if(v<tr[0]) sc+=(tr[0]-v)/(N.k==="kcal"?40:N.k==="fb"?2:5); else if(v>tr[1]) sc+=(v-tr[1])/(N.k==="kcal"?40:N.k==="fb"?2:5); if(ev.st[N.k]!=="ok") sc+=3;}); return sc;}
+function computeFixes(){
+ var p=S.plan, key=JSON.stringify(p.slots)+JSON.stringify(S.T)+S.drink.g; if(FIXES.key===key) return FIXES.list;
+ var ev0=evaluate(p), base=offScore(ev0,S.T), T=S.T, cands=[];
+ var offs=NUT.filter(function(N){return ev0.st[N.k]!=="ok";});
+ // foods that move the missed nutrients the right way, best per kcal
+ var want={}; offs.forEach(function(N){want[N.dk]=(ev0.tot[N.dk]<tol(N.k,T)[0])?1:-1;});
+ var ings=S.ing.filter(function(g){return g.on!==false&&g.id!=="psyl";}).map(function(g){var d=dens(g),sc=0;
+   Object.keys(want).forEach(function(k){if(k==="k") return; sc+=want[k]*d[k]/Math.max(20,d.k)*100;}); if(want.k) sc+=want.k*d.k/100; return {g:g,sc:sc};})
+  .filter(function(x){return x.sc>0;}).sort(function(a,b){return b.sc-a.sc;}).slice(0,8);
+ p.slots.forEach(function(sl,si){ if(sl.kind==="drink") return;
+  ings.forEach(function(x){var g=x.g; if(sl.items.some(function(it){return it.i===g.id;})) return;
+   if(!fits(sl,g)) return;
+   var q=JSON.parse(JSON.stringify(p)); q.slots[si].items.push({i:g.id,min:g.min,max:g.max,g:g.min,added:true});
+   finish(q); var ev=evaluate(q), sc=offScore(ev,T);
+   var it=q.slots[si].items.filter(function(z){return z.i===g.id;})[0];
+   if(sc<base-0.5&&it&&it.g>0) cands.push({sc:sc,plan:q,txt:"Add "+fmt1(it.g)+" g "+g.n.toLowerCase()+" to "+sl.label,ok:ev.allOk,ev:ev,done:g.n+" added to "+sl.label+" - day recalculated",grp:g.id});});
+  // or take one food out
+  sl.items.forEach(function(it,ii){ if(!(it.g>0)) return; var g=IG[it.i]; if(!g) return;
+   var q=JSON.parse(JSON.stringify(p)); q.slots[si].items.splice(ii,1); if(!q.slots[si].items.some(function(z){return z.g>0||z.min>0;})) return;
+   finish(q); var ev=evaluate(q), sc=offScore(ev,T);
+   if(sc<base-0.5) cands.push({sc:sc,plan:q,txt:"Leave out the "+g.n.toLowerCase()+" in "+sl.label,ok:ev.allOk,ev:ev,done:g.n+" left out - day recalculated",grp:"rm"+it.i});});
+ });
+ cands.sort(function(a,b){return a.sc-b.sc;});
+ var seen={}, out=[]; cands.forEach(function(c){if(out.length<3&&!seen[c.grp]){seen[c.grp]=1; out.push(c);}});
+ FIXES={key:key,list:out}; return out;
+}
+function fixesHTML(ev){
+ var list=computeFixes(), T=S.T;
+ var tips={fb:"Fibre: pick a dessert or snack with chia, raspberries or avocado, or Replace dinner with one that has more vegetables.",
+  p:"Protein: add a palm of chicken, tuna or eggs with + Add, or Replace a meal with a meat or fish one.",
+  c:"Carbs: leave out the oats or berries, or Replace a yoghurt bowl with an egg breakfast.",
+  f:"Fat: use less butter, oil or cheese (tap ✎ to type less), or add avocado or olives if fat is low.",
+  kcal:"Calories: add or remove a snack, or Replace a meal."};
+ var h='<div class="mscard" style="border-color:var(--sa2);background:var(--cr)"><h3 style="font-family:Georgia,serif;font-size:17px">Quick fixes</h3>';
+ if(list.length){h+='<p class="tiny muted" style="margin:2px 0 8px">Worked out for today\'s plan. Tap one to use it.</p>';
+  list.forEach(function(c,i){var res=NUT.filter(function(N){return ev.st[N.k]!=="ok";}).map(function(N){return NUT_WORD[N.k]+" "+(N.k==="kcal"?Math.round(c.ev.tot[N.dk]):fmt1(c.ev.tot[N.dk]))+(N.k==="kcal"?" kcal":" g");}).join(", ");
+   h+='<button class="mbtn full" data-fix="'+i+'" style="text-align:left;margin-bottom:6px;line-height:1.35">'+esc(c.txt)+'<br><span style="font-weight:500;color:var(--soft);font-size:12.5px">'+(c.ok?"✓ All targets met":"Gets closer")+' · '+esc(res)+'</span></button>';});}
+ else h+='<p class="tiny muted" style="margin:2px 0 6px">No single swap fixes it today. Try these:</p>';
+ h+=NUT.filter(function(N){return ev.st[N.k]!=="ok";}).map(function(N){return '<p class="tiny" style="margin:6px 0 0;line-height:1.45">'+esc(tips[N.k])+'</p>';}).join("")+'</div>';
+ return h;
+}
 
 /* ---------- TYPE MY OWN GRAMS ---------- */
 function ownGrams(key){
