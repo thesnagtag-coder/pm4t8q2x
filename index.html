@@ -389,6 +389,7 @@ body.dark .mso .addbtn{background:#2b3329;color:#8fc4a6}
 body.ms-only nav.bottom,body.ms-only #setBtn{display:none}
 body.ms-only{padding-bottom:16px}
 .ms .adj button.rmi{color:var(--te);background:var(--te-bg);border-color:var(--te-bg)}
+.ms .ing .gedit{border:none;background:var(--sa);border-radius:8px;padding:2px 7px;font:inherit;font-weight:800;color:var(--fo);cursor:pointer}
 </style>
 </head>
 <body>
@@ -2219,7 +2220,7 @@ function cardHTML(sl,si,anim){
  sl.items.forEach(function(it,ii){var g=IG[it.i]; if(!g) return; var L=line(it.i,it.g);
   if(it.g<=0) return; // optional ingredient set to 0 g is not shown
   h+='<div class="ing"><div class="l1"><div class="nm">'+esc(g.n)+' <small>('+esc(g.prep)+')</small>'+(g.est?'<span class="est">check label</span>':'')+(it.added?'<button class="lock" data-rmadd="'+si+'.'+ii+'">added by you ✕</button>':it.lock?'<button class="lock" data-unlock="'+si+'.'+ii+'">set by you ✕</button>':'')+
-   '<div><span class="gr">'+fmt1(it.g)+' g</span> <span class="hp">('+esc(handText(g,it.g))+')</span></div></div>'+
+   '<div><button class="gr gedit" data-gedit="'+si+'.'+ii+'" aria-label="Type my own grams">'+fmt1(it.g)+' g ✎</button> <span class="hp">('+esc(handText(g,it.g))+')</span></div></div>'+
    '<div class="adj"><button data-adj="'+si+'.'+ii+'.-1" aria-label="Less">−</button><button data-adj="'+si+'.'+ii+'.1" aria-label="More">+</button><button class="rmi" data-rmi="'+si+'.'+ii+'" aria-label="Remove">✕</button></div></div>'+
    '<div class="nu"><b>'+L.k+'</b> kcal · P <b>'+fmt1(L.p)+'</b> · C <b>'+fmt1(L.c)+'</b> · F <b>'+fmt1(L.f)+'</b> · Fibre <b>'+fmt1(L.fb)+'</b> g</div></div>';});
  var hidden=sl.items.filter(function(it){return it.g<=0&&IG[it.i];});
@@ -2240,6 +2241,7 @@ function onClick(e){
  if(b.id==="msCopy"){copyDay(); return;}
  if(b.id==="msToday"){useInToday(); return;}
  if(b.id==="msFavDay"){favDay(); return;}
+ if(b.dataset.gedit){ownGrams(b.dataset.gedit); return;}
  if(b.dataset.addf!=null){addFood(+b.dataset.addf); return;}
  if(b.dataset.rmi){var ri=b.dataset.rmi.split("."), rsl=S.plan.slots[+ri[0]], rg=rsl.items.splice(+ri[1],1)[0];
   rsl.removed=(rsl.removed||[]).concat(rg.added?[]:[rg.i]); reopt();
@@ -2254,6 +2256,19 @@ function onClick(e){
  if(b.dataset.unlock){var u=b.dataset.unlock.split("."); S.plan.slots[+u[0]].items[+u[1]].lock=false; reopt(); toast("Unlocked - portions recalculated"); return;}
 }
 
+
+/* ---------- TYPE MY OWN GRAMS ---------- */
+function ownGrams(key){
+ var a=key.split("."), it=S.plan.slots[+a[0]].items[+a[1]], g=IG[it.i];
+ dlg('<h3>'+esc(g.n)+'</h3><p class="sub">Type the grams you will really eat, weighed '+esc(g.prep)+'. The rest of the day is recalculated around it.</p>'+
+  '<label>My grams</label><input id="ogG" type="number" inputmode="decimal" value="'+fmt1(it.g)+'">',function(){
+   var v=+$("ogG").value; if(!(v>0&&v<=1000)) return err("Type grams between 1 and 1,000.");
+   v=r1(v); it.g=v; it.lock=true; if(v<it.min) it.min=v; if(v>it.max) it.max=v;
+   var g2=IG[it.i], over=g2.max&&v>g2.max;
+   reopt(); toast(g.n+" set to "+fmt1(v)+" g - rest of the day recalculated"+(over?". That is more than the usual "+g2.max+" g":""));
+  },"Save");
+ setTimeout(function(){var e=$("ogG"); if(e){e.focus(); e.select();}},50);
+}
 
 /* ---------- ADD A FOOD TO ONE MEAL (e.g. leftovers) ---------- */
 function addFood(si){
