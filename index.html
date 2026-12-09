@@ -385,7 +385,7 @@ body.dark .mso .addbtn{background:#2b3329;color:#8fc4a6}
 #msDlg{max-height:90vh;overflow-y:auto;max-width:480px}
 #msDlgOv{z-index:70}
 
-.ms .mcard.k-drink{border-left-color:#7f9c76;background:var(--cr)}
+.ms .mcard.k-drink{border-left-color:#7f9c76}
 body.ms-only nav.bottom,body.ms-only #setBtn{display:none}
 body.ms-only{padding-bottom:16px}
 .ms .adj button.rmi{color:var(--te);background:var(--te-bg);border-color:var(--te-bg)}
@@ -2140,7 +2140,7 @@ function applyDrinks(plan){
  plan.slots=plan.slots.filter(function(s){return s.kind!=="drink";});
  if(!S.drink.on||!IG.psyl||IG.psyl.on===false) return;
  var mains=plan.slots.filter(function(s){return ["breakfast","lunch","dinner","main"].indexOf(s.kind)>-1;}).map(function(s){return {s:s,c:mealTot(s).c,din:s.kind==="dinner"||s.kind==="main"};});
- var pick=mains.filter(function(x){return x.din||x.c>=CARBY;}).sort(function(a,b){return (b.din-a.din)||(b.c-a.c);}).slice(0,2);
+ var skip=plan.noDrink||[]; var pick=mains.filter(function(x){return (x.din||x.c>=CARBY)&&skip.indexOf(x.s.label)<0;}).sort(function(a,b){return (b.din-a.din)||(b.c-a.c);}).slice(0,2);
  pick.forEach(function(x){var i=plan.slots.indexOf(x.s), g=S.drink.g;
   plan.slots.splice(i,0,{label:"Before "+x.s.label,kind:"drink",mid:null,before:x.s.label,why:x.din?"dinner":"carbs",items:[{i:"psyl",min:g,max:g,g:g,lock:true}]});});
 }
@@ -2190,7 +2190,7 @@ function render(anim){
   h.push('<div class="mscard"><p class="sub" style="margin:0">Choose your meals above and press <b>SHUFFLE MY DAY</b>. The app picks a varied day from your foods, then works out the grams of every ingredient together so the whole day fits your targets: '+
    S.T.kcal+' kcal, '+S.T.p+' g protein, '+S.T.c+' g total carbs, '+S.T.f+' g fat and at least '+S.T.fb+' g fibre.</p></div>');
  }
- h.push('<p class="foot2">Nutrition values come from USDA FoodData Central (per 100 g) or pack labels, as shown for each food in Manage foods. Foods marked "check label" are estimates. Hand portions are visual learning aids only - the gram weight is the instruction. Salt, pepper and dried herbs are not counted (a pinch is under 2 kcal).<br>App version 9 Dec 2026 (h)</p>');
+ h.push('<p class="foot2">Nutrition values come from USDA FoodData Central (per 100 g) or pack labels, as shown for each food in Manage foods. Foods marked "check label" are estimates. Hand portions are visual learning aids only - the gram weight is the instruction. Salt, pepper and dried herbs are not counted (a pinch is under 2 kcal).<br>App version 9 Dec 2026 (i)</p>');
  root.innerHTML=h.join("");
 }
 function dashHTML(ev){
@@ -2208,9 +2208,13 @@ function dashHTML(ev){
 }
 function drinkHTML(sl,si,anim){
  var it=sl.items[0], g=IG[it.i]; if(!g) return ""; var L=line(it.i,it.g);
- return '<div class="mscard mcard k-drink'+(anim?' ms-in':'')+'"'+(anim?' style="animation-delay:'+(si*70)+'ms"':'')+'><div class="mslot">'+esc(sl.label)+' · 15 to 30 minutes before</div><h3>Psyllium drink</h3><div class="ings"><div class="ing"><div class="nm">'+esc(g.n)+' <small>('+esc(g.prep)+')</small>'+(g.est?'<span class="est">check label</span>':'')+
-  '<div><button class="gr gedit" data-gedit="'+si+'.0" aria-label="Type my own grams">'+fmt1(it.g)+' g ✎</button> <span class="hp">('+esc(handText(g,it.g))+')</span></div></div><div class="nu"><b>'+L.k+'</b> kcal · P <b>'+fmt1(L.p)+'</b> · C <b>'+fmt1(L.c)+'</b> · F <b>'+fmt1(L.f)+'</b> · Fibre <b>'+fmt1(L.fb)+'</b> g</div></div></div>'+
-  '<div class="tiny muted" style="line-height:1.45">Why here: '+(sl.why==="dinner"?"before dinner.":"this meal has 15 g or more carbs.")+'</div>'+
+ return '<div class="mscard mcard k-drink'+(anim?' ms-in':'')+'"'+(anim?' style="animation-delay:'+(si*70)+'ms"':'')+'><div class="mtop"><div><div class="mslot">'+esc(sl.label)+' · 15 to 30 minutes before</div><h3>Psyllium drink</h3></div></div><div class="ings">'+
+  '<div class="ing"><div class="l1"><div class="nm">'+esc(g.n)+' <small>('+esc(g.prep)+')</small>'+(g.est?'<span class="est">check label</span>':'')+
+  '<div><button class="gr gedit" data-gedit="'+si+'.0" aria-label="Type my own grams">'+fmt1(it.g)+' g ✎</button> <span class="hp">('+esc(handText(g,it.g))+')</span></div></div>'+
+  '<div class="adj"><button data-dadj="-1" aria-label="Less">−</button><button data-dadj="1" aria-label="More">+</button><button class="rmi" data-drm="'+si+'" aria-label="Remove">✕</button></div></div>'+
+  '<div class="nu"><b>'+L.k+'</b> kcal · P <b>'+fmt1(L.p)+'</b> · C <b>'+fmt1(L.c)+'</b> · F <b>'+fmt1(L.f)+'</b> · Fibre <b>'+fmt1(L.fb)+'</b> g</div></div></div>'+
+  '<div class="mtot"><span>Drink total:</span><span><b>'+L.k+'</b> kcal</span><span>P <b>'+fmt1(L.p)+'</b> g</span><span>C <b>'+fmt1(L.c)+'</b> g</span><span>F <b>'+fmt1(L.f)+'</b> g</span><span>Fibre <b>'+fmt1(L.fb)+'</b> g</span></div>'+
+  '<div class="tiny muted" style="line-height:1.45;margin-top:4px">Why here: '+(sl.why==="dinner"?"before dinner.":"this meal has 15 g or more carbs.")+' The same amount is used in every psyllium drink.</div>'+
   '<details class="prep"><summary>How to take it safely</summary><p>Stir into a full glass (at least 250 ml) of cold water and drink straight away, before it thickens. Never swallow it dry. Keep it at least 2 hours away from any medicines.</p></details></div>';
 }
 function cardHTML(sl,si,anim){
@@ -2243,6 +2247,8 @@ function onClick(e){
  if(b.id==="msToday"){useInToday(); return;}
  if(b.id==="msFavDay"){favDay(); return;}
  if(b.dataset.gedit){ownGrams(b.dataset.gedit); return;}
+ if(b.dataset.dadj){var nd=r1(S.drink.g+(+b.dataset.dadj)); if(nd<1||nd>15){toast("Psyllium: 1 to 15 g"); return;} S.drink.g=nd; reopt(); toast("Psyllium set to "+fmt1(nd)+" g - day recalculated"); return;}
+ if(b.dataset.drm!=null){var dsl=S.plan.slots[+b.dataset.drm]; S.plan.noDrink=(S.plan.noDrink||[]).concat([dsl.before]); reopt(); toast("Psyllium drink removed for today - day recalculated"); return;}
  if(b.dataset.addf!=null){addFood(+b.dataset.addf); return;}
  if(b.dataset.rmi){var ri=b.dataset.rmi.split("."), rsl=S.plan.slots[+ri[0]], rg=rsl.items.splice(+ri[1],1)[0];
   rsl.removed=(rsl.removed||[]).concat(rg.added?[]:[rg.i]); reopt();
