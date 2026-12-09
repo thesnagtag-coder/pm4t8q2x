@@ -1,5 +1,5 @@
 /* My Portion Plan - offline support. Bump CACHE when files change. */
-var CACHE = "portion-plan-v4";
+var CACHE = "portion-plan-v5";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function(e){

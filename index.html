@@ -384,6 +384,10 @@ body.dark .mso .addbtn{background:#2b3329;color:#8fc4a6}
 .msd .chkl input{width:auto}
 #msDlg{max-height:90vh;overflow-y:auto;max-width:480px}
 #msDlgOv{z-index:70}
+
+.ms .mcard.k-drink{border-left-color:#7f9c76;background:var(--cr)}
+body.ms-only nav.bottom,body.ms-only #setBtn{display:none}
+body.ms-only{padding-bottom:16px}
 </style>
 </head>
 <body>
@@ -1917,6 +1921,7 @@ var DEF_ING=[
  // carbs and extras
  I("oats","Rolled oats","Carb","dry",[389,16.9,66.3,10.6,6.9],"house",5,{hu:["tablespoon","tablespoons"],min:20,max:45,cap:50,note:"1 cup of dry oats is about 81 g"}),
  I("cocoa","Cocoa powder, unsweetened","Extra","dry",[228,19.6,57.9,37,13.7],"house",5.4,{hu:["tablespoon","tablespoons"],min:4,max:12,cap:15,step:1}),
+ I("psyl","Psyllium husk powder","Extra","dry",[360,0,80,70,0],"house",5,{hu:["teaspoon","teaspoons"],min:5,max:5,cap:10,step:1,est:1,src:"Typical pack label (5 g: 18 kcal, 4 g carbs, 3.5 g fibre)",note:"Check your own pack label. Never swallow it dry"}),
  I("cinn","Cinnamon, ground","Extra","dry",[247,4,80.6,53.1,1.2],"house",2.6,{hu:["teaspoon","teaspoons"],min:1,max:3,cap:4,step:1}),
  I("dchoc","Dark chocolate, 70-85%","Extra","as sold",[598,7.8,45.9,10.9,42.6],"house",5,{hu:["small square","small squares"],min:5,max:10,cap:10,step:1})
 ];
@@ -1985,6 +1990,9 @@ try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}
 if(!S||!S.ing||!S.meals){S=fresh();}
 S.opts=S.opts||{n:3,snacks:1,dessert:true}; if(S.opts.snacks===true) S.opts.snacks=1; if(S.opts.snacks===false) S.opts.snacks=0; S.T=S.T||JSON.parse(JSON.stringify(DEF_T)); S.hist=S.hist||{}; S.favM=S.favM||[]; S.favD=S.favD||[];
 if((S.libVer||1)<2){["b1","b2","b3","b4","b5"].forEach(function(id){var d=null; DEF_MEALS.forEach(function(m){if(m.id===id) d=JSON.parse(JSON.stringify(m));}); for(var i=0;i<S.meals.length;i++) if(S.meals[i].id===id){d.on=S.meals[i].on; S.meals[i]=d;}}); S.libVer=2; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+S.drink=S.drink||{on:true,g:5};
+if(S.hideOthers===undefined) S.hideOthers=true;
+DEF_ING.forEach(function(g){if(!S.ing.some(function(x){return x.id===g.id;})) S.ing.push(JSON.parse(JSON.stringify(g)));});
 var storageOK=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true;}catch(e){storageOK=false;toast("Could not save - your browser storage is full or blocked");}}
 var IG={}; function rebuild(){IG={};S.ing.forEach(function(x){IG[x.id]=x;});}
@@ -2096,33 +2104,45 @@ function layout(o){var L=[]; slotsFor(o.n).forEach(function(k,i){L.push({label:"
 function candidate(o){var used={ids:[],pk:[]}, plan={date:todayStr(),opts:JSON.parse(JSON.stringify(o)),slots:[]}, err=null;
  layout(o).forEach(function(L){var m=pick(poolFor(L.kind),used); if(!m){err=L.label; return;} used.ids.push(m.id); used.pk.push(m.pk); if(m.slot==="snack") used.sn=(used.sn||[]).concat(reqIds(m)); plan.slots.push(slotFromMeal(m,L.label,L.kind));});
  return err?{err:err}:plan;}
-function histPen(plan){var ids=plan.slots.map(function(s){return s.mid;}), key=ids.slice().sort().join(","), p=0;
+function histPen(plan){var ids=plan.slots.filter(function(s){return s.mid;}).map(function(s){return s.mid;}), key=ids.slice().sort().join(","), p=0;
  Object.keys(S.hist).forEach(function(d){var a=daysAgo(d); if(a<1) return; var h=S.hist[d]; if(h.slice().sort().join(",")===key) p+=6;
   if(a===1){ids.forEach(function(id){if(h.indexOf(id)>-1) p+=(id.charAt(0)==="x"||mealSlot(id)==="dessert"||mealSlot(id)==="snack")?2:0.6;});}
   else if(a===2){ids.forEach(function(id){if(h.indexOf(id)>-1&&mealSlot(id)==="dessert") p+=0.8;});}});
  return p;}
 function mealSlot(id){var m=mealById(id);return m?m.slot:"";}
 function score(plan,res){return res.L+histPen(plan);}
-function recordHist(plan){S.hist[plan.date]=plan.slots.map(function(s){return s.mid;});
+function recordHist(plan){S.hist[plan.date]=plan.slots.filter(function(s){return s.mid;}).map(function(s){return s.mid;});
  var ks=Object.keys(S.hist).sort(); while(ks.length>30){delete S.hist[ks.shift()];}}
 
 function shuffleDay(){
  var o=S.opts, best=null, bs=1e18, err=null;
  for(var k=0;k<40;k++){var c=candidate(o); if(c.err){err=c.err; continue;} var r=optimise(c,S.T), sc=score(c,r); if(sc<bs){bs=sc;best=c;}}
  if(!best){dlgInfo("<h3>Cannot build a day</h3><p class='sub'>There are no enabled meals for "+esc(err||"one of the slots")+". Open Manage foods and switch some meals on.</p>"); return false;}
- S.plan=best; S.plan.made=Date.now(); recordHist(S.plan); save(); return true;
+ finish(best); S.plan=best; S.plan.made=Date.now(); recordHist(S.plan); save(); return true;
 }
 function replaceSlot(si){
- var cur=S.plan.slots[si], others=S.plan.slots.filter(function(_,j){return j!==si;});
+ var cur=S.plan.slots[si], others=S.plan.slots.filter(function(s,j){return j!==si&&s.mid;});
  var used={ids:others.map(function(s){return s.mid;}).concat([cur.mid]),pk:others.map(function(s){var m=mealById(s.mid);return m?m.pk:"";}),sn:[].concat.apply([],others.filter(function(s){return s.kind==="snack";}).map(function(s){var m=mealById(s.mid);return m?reqIds(m):[];}))};
  var pool=poolFor(cur.kind), best=null, bs=1e18;
  for(var k=0;k<12;k++){var m=pick(pool,used); if(!m) break;
   var p=JSON.parse(JSON.stringify(S.plan)); p.slots[si]=slotFromMeal(m,cur.label,cur.kind);
   var r=optimise(p,S.T), sc=score(p,r); if(sc<bs){bs=sc;best=p;}}
  if(!best){toast("No other enabled meal for this slot"); return;}
- S.plan=best; recordHist(S.plan); save(); render(true); toast(cur.label+" replaced - whole day recalculated");
+ finish(best); S.plan=best; recordHist(S.plan); save(); render(true); toast(cur.label+" replaced - whole day recalculated");
 }
-function reopt(){optimise(S.plan,S.T); save(); render(false);}
+function reopt(){finish(S.plan); save(); render(false);}
+/* ---------- PSYLLIUM BEFORE MEALS ----------
+ Fixed amount, counted in the day. Before dinner, and before any other main meal with 15 g or more carbs. Most 2 a day. */
+var CARBY=15;
+function applyDrinks(plan){
+ plan.slots=plan.slots.filter(function(s){return s.kind!=="drink";});
+ if(!S.drink.on||!IG.psyl||IG.psyl.on===false) return;
+ var mains=plan.slots.filter(function(s){return ["breakfast","lunch","dinner","main"].indexOf(s.kind)>-1;}).map(function(s){return {s:s,c:mealTot(s).c,din:s.kind==="dinner"||s.kind==="main"};});
+ var pick=mains.filter(function(x){return x.din||x.c>=CARBY;}).sort(function(a,b){return (b.din-a.din)||(b.c-a.c);}).slice(0,2);
+ pick.forEach(function(x){var i=plan.slots.indexOf(x.s), g=S.drink.g;
+  plan.slots.splice(i,0,{label:"Before "+x.s.label,kind:"drink",mid:null,before:x.s.label,why:x.din?"dinner":"carbs",items:[{i:"psyl",min:g,max:g,g:g,lock:true}]});});
+}
+function finish(plan){optimise(plan,S.T); applyDrinks(plan); optimise(plan,S.T);}
 
 /* ---------- HAND PORTIONS ---------- */
 function frac(q){var w=Math.floor(q+1e-9), r=q-w, f=Math.abs(r-0.25)<0.01?"1/4":Math.abs(r-0.5)<0.01?"1/2":Math.abs(r-0.75)<0.01?"3/4":"";
@@ -2161,8 +2181,8 @@ function render(anim){
    if(ev.anyNA) h.push('<div class="notice bad"><b>Your selected food combination cannot meet all daily targets within realistic portions.</b>Try another shuffle or change your meal selection. ('+esc(off.join("; "))+'.)</div>');
    else h.push('<div class="notice warn"><b>Close, but not every target is met.</b>'+esc(off.join("; "))+'. The portions are already balanced against your other targets. Try Reshuffle or Replace a meal for a better fit.</div>');}
   h.push(dashHTML(ev));
-  p.slots.forEach(function(sl,si){h.push(cardHTML(sl,si,anim));});
-  h.push('<div class="mscard"><button class="bigbtn" id="msToday" style="margin-top:0;font-size:16px;letter-spacing:.4px;padding:14px">Use this day in Today</button><div class="minor"><button class="mbtn" id="msCopy">Copy day for FatSecret</button><button class="mbtn te" id="msFavDay">♥ Save this day</button></div></div>');
+  p.slots.forEach(function(sl,si){h.push(sl.kind==='drink'?drinkHTML(sl,si,anim):cardHTML(sl,si,anim));});
+  h.push('<div class="mscard">'+(S.hideOthers?'':'<button class="bigbtn" id="msToday" style="margin-top:0;font-size:16px;letter-spacing:.4px;padding:14px">Use this day in Today</button>')+'<div class="minor"'+(S.hideOthers?' style="margin-top:0"':'')+'><button class="mbtn" id="msCopy">Copy day for FatSecret</button><button class="mbtn te" id="msFavDay">♥ Save this day</button></div></div>');
  } else {
   h.push('<div class="mscard"><p class="sub" style="margin:0">Choose your meals above and press <b>SHUFFLE MY DAY</b>. The app picks a varied day from your foods, then works out the grams of every ingredient together so the whole day fits your targets: '+
    S.T.kcal+' kcal, '+S.T.p+' g protein, '+S.T.c+' g total carbs, '+S.T.f+' g fat and at least '+S.T.fb+' g fibre.</p></div>');
@@ -2182,6 +2202,13 @@ function dashHTML(ev){
   if(N.k==="c"){var net=Math.max(0,r1(t.c-t.fb)); h.push('<div class="nrow"><div class="nhead"><b>Net carbohydrates</b><span class="nv">'+nf(net,"g")+' <span>info only</span></span></div><div class="nmeta"><span>Total carbs '+fmt1(t.c)+' g minus fibre '+fmt1(t.fb)+' g. Your target is total carbs, as in FatSecret.</span></div></div>');}
  });
  h.push('</div>'); return h.join("");
+}
+function drinkHTML(sl,si,anim){
+ var it=sl.items[0], g=IG[it.i]; if(!g) return ""; var L=line(it.i,it.g);
+ return '<div class="mscard mcard k-drink'+(anim?' ms-in':'')+'"'+(anim?' style="animation-delay:'+(si*70)+'ms"':'')+'><div class="mslot">'+esc(sl.label)+' · 15 to 30 minutes before</div><h3>Psyllium drink</h3><div class="ings"><div class="ing"><div class="nm">'+esc(g.n)+' <small>('+esc(g.prep)+')</small>'+(g.est?'<span class="est">check label</span>':'')+
+  '<div><span class="gr">'+fmt1(it.g)+' g</span> <span class="hp">('+esc(handText(g,it.g))+')</span></div></div><div class="nu"><b>'+L.k+'</b> kcal · P <b>'+fmt1(L.p)+'</b> · C <b>'+fmt1(L.c)+'</b> · F <b>'+fmt1(L.f)+'</b> · Fibre <b>'+fmt1(L.fb)+'</b> g</div></div></div>'+
+  '<div class="tiny muted" style="line-height:1.45">Why here: '+(sl.why==="dinner"?"before dinner.":"this meal has 15 g or more carbs.")+'</div>'+
+  '<details class="prep"><summary>How to take it safely</summary><p>Stir into a full glass (at least 250 ml) of cold water and drink straight away, before it thickens. Never swallow it dry. Keep it at least 2 hours away from any medicines.</p></details></div>';
 }
 function cardHTML(sl,si,anim){
  var m=mealById(sl.mid)||{n:"(meal removed)",prep:""}, mt=mealTot(sl), fav=S.favM.indexOf(sl.mid)>-1;
@@ -2248,7 +2275,7 @@ function addFood(si){
 /* ---------- USE THIS DAY IN TODAY ----------
  Each ingredient becomes a day food on the Today tab with Meal Sudoku's exact numbers.
  Look (colour tile, hand portion, portion weight) is copied from the matching Today food. */
-var TODAY_MATCH={egg:"eggs",chkb:"chkb",chkt:"chkt",steak:"beef",mince:"mince",patty:"burg",lamb:"lamb",wfish:"fish",salm:"salm",tuna:"tuna",sard:"sard",smsal:"smsal",ham:"ham",bilt:"bilt",whey:"onwhey",gyog:"gyog",ched:"chee",feta:"feta",milk:"fcmilk",broc:"broc",caul:"caul",spin:"spin",cabb:"cabb",mush:"mush",toma:"toma",cuke:"cuke",zucc:"zucc",lett:"lett",pepp:"pepp",gbean:"gbean",aspa:"aspa",cele:"cele",onion:"onion",straw:"straw",blue:"blue",rasp:"rasp",avo:"avo",oil:"oil",butr:"butr",mayo:"mayo",oliv:"oliv",hum:"hum",chia:"chia",oats:"oats",dchoc:"choc"};
+var TODAY_MATCH={psyl:"psyl",egg:"eggs",chkb:"chkb",chkt:"chkt",steak:"beef",mince:"mince",patty:"burg",lamb:"lamb",wfish:"fish",salm:"salm",tuna:"tuna",sard:"sard",smsal:"smsal",ham:"ham",bilt:"bilt",whey:"onwhey",gyog:"gyog",ched:"chee",feta:"feta",milk:"fcmilk",broc:"broc",caul:"caul",spin:"spin",cabb:"cabb",mush:"mush",toma:"toma",cuke:"cuke",zucc:"zucc",lett:"lett",pepp:"pepp",gbean:"gbean",aspa:"aspa",cele:"cele",onion:"onion",straw:"straw",blue:"blue",rasp:"rasp",avo:"avo",oil:"oil",butr:"butr",mayo:"mayo",oliv:"oliv",hum:"hum",chia:"chia",oats:"oats",dchoc:"choc"};
 var CAT_TILE={Protein:"r",Dairy:"r",Vegetable:"g",Fruit:"p",Fat:"b",Carb:"y",Extra:"p"};
 function todayFood(iid){
  var g=IG[iid], fid=TODAY_MATCH[iid], base=(fid&&window.MPP)?window.MPP.food(fid):null, pg, food;
@@ -2279,11 +2306,12 @@ function todayMealFor(sl,usedLunch,snackN){
 function useInToday(){
  if(!window.MPP){toast("The Today tab is not available"); return;}
  var list=[], usedLunch=false, snackN=0, where={};
- S.plan.slots.forEach(function(sl){var meal=todayMealFor(sl,usedLunch,snackN); if(sl.kind==="lunch") usedLunch=true; if(sl.kind==="snack") snackN++;
+ var drinks=S.plan.slots.filter(function(s){return s.kind==="drink";}); S.plan.slots.filter(function(s){return s.kind!=="drink";}).forEach(function(sl){var meal=todayMealFor(sl,usedLunch,snackN); if(sl.kind==="lunch") usedLunch=true; if(sl.kind==="snack") snackN++;
   where[sl.label]=meal;
   sl.items.forEach(function(it){if(it.g>0&&IG[it.i]){var tf=todayFood(it.i); list.push({meal:meal,food:tf.food,q:it.g/tf.pg});}});});
+ drinks.forEach(function(sl){var meal=where[sl.before]||"dinner"; sl.items.forEach(function(it){var tf=todayFood(it.i); list.push({meal:meal,food:tf.food,q:it.g/tf.pg});});});
  var NAMES={breakfast:"Breakfast",lunch:"Lunch",snack1:"Afternoon snack",dinner:"Dinner",snack2:"Evening snack"};
- var map='<div class="tiny" style="margin:8px 0 0;line-height:1.6">'+S.plan.slots.map(function(sl){return esc(sl.label)+" → "+NAMES[where[sl.label]];}).join("<br>")+'</div>';
+ var map='<div class="tiny" style="margin:8px 0 0;line-height:1.6">'+S.plan.slots.filter(function(s){return s.kind!=="drink";}).map(function(sl){return esc(sl.label)+" → "+NAMES[where[sl.label]];}).join("<br>")+'</div>';
  function go(mode){window.MPP.importDay(list,mode); var nb=document.querySelector('nav.bottom button[data-v="today"]'); if(nb) nb.click(); toast("Your day is on the Today tab");}
  if(window.MPP.hasFood()){
   ensureDom(); var D=$("msDlg");
@@ -2299,7 +2327,7 @@ function dayText(){
  var p=S.plan, t=dayTot(p), L=[];
  L.push("MEAL SUDOKU - "+niceDate(p.date));
  L.push("Day total: "+t.k+" kcal | Protein "+fmt1(t.p)+" g | Total carbs "+fmt1(t.c)+" g | Fibre "+fmt1(t.fb)+" g | Net carbs "+fmt1(Math.max(0,t.c-t.fb))+" g | Fat "+fmt1(t.f)+" g");
- p.slots.forEach(function(sl){var m=mealById(sl.mid); L.push(""); L.push(sl.label.toUpperCase()+" - "+(m?m.n:""));
+ p.slots.forEach(function(sl){var m=mealById(sl.mid); L.push(""); L.push(sl.label.toUpperCase()+" - "+(m?m.n:(sl.kind==="drink"?"Psyllium drink":"")));
   sl.items.forEach(function(it){if(it.g>0&&IG[it.i]) L.push("- "+IG[it.i].n+" ("+IG[it.i].prep+"): "+fmt1(it.g)+" g");});
   var mt=mealTot(sl); L.push("  Meal: "+mt.k+" kcal, P "+fmt1(mt.p)+" g, C "+fmt1(mt.c)+" g, F "+fmt1(mt.f)+" g, Fibre "+fmt1(mt.fb)+" g");});
  L.push(""); L.push("In FatSecret, search each food and type the grams as the serving size.");
@@ -2310,12 +2338,12 @@ function copyDay(){var txt=dayText();
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("Day copied - paste it anywhere");},fallback);} else fallback();}
 function favDay(){
  dlg('<h3>Save this day</h3><p class="sub">Give it a name so you can use the same meals again.</p><input id="msFdN" maxlength="40" value="'+esc(niceDate(S.plan.date)+" day")+'">',function(){
-  var n=$("msFdN").value.trim()||"My day"; S.favD.push({id:uid("fd"),name:n,opts:JSON.parse(JSON.stringify(S.plan.opts)),slots:S.plan.slots.map(function(s){return {label:s.label,kind:s.kind,mid:s.mid};})}); save(); toast("Day saved to favourites");},"Save");}
+  var n=$("msFdN").value.trim()||"My day"; S.favD.push({id:uid("fd"),name:n,opts:JSON.parse(JSON.stringify(S.plan.opts)),slots:S.plan.slots.filter(function(s){return s.mid;}).map(function(s){return {label:s.label,kind:s.kind,mid:s.mid};})}); save(); toast("Day saved to favourites");},"Save");}
 function useFavDay(fd){
  var plan={date:todayStr(),opts:JSON.parse(JSON.stringify(fd.opts)),slots:[]}, miss=0;
  fd.slots.forEach(function(s){var m=mealById(s.mid); if(m&&usable(m)) plan.slots.push(slotFromMeal(m,s.label,s.kind)); else miss++;});
  if(!plan.slots.length){toast("Those meals are no longer in your library"); return;}
- S.opts=JSON.parse(JSON.stringify(fd.opts)); optimise(plan,S.T); plan.made=Date.now(); S.plan=plan; recordHist(plan); save(); closeManage(); render(true);
+ S.opts=JSON.parse(JSON.stringify(fd.opts)); finish(plan); plan.made=Date.now(); S.plan=plan; recordHist(plan); save(); closeManage(); render(true);
  toast(miss?"Loaded - "+miss+" meal(s) no longer available":"Favourite day loaded and recalculated");}
 
 /* ---------- DIALOGS ---------- */
@@ -2373,7 +2401,12 @@ function renderManage(){
    '<div class="g2"><div><label>Fat (g)</label><input id="tF" type="number" inputmode="decimal" value="'+t.f+'"></div><div><label>Fibre, minimum (g)</label><input id="tFb" type="number" inputmode="decimal" value="'+t.fb+'"></div></div>'+
    '<p class="tiny muted" id="tChk" style="margin:8px 0 0"></p><p class="err" id="tErr"></p>'+
    '<button class="btn" id="tSave" style="width:100%;margin-top:6px">Save targets</button><button class="btn ghost small" id="tDef" style="width:100%;margin-top:8px">Use the original targets (1,500 kcal, 135 g protein, 60 g carbs, 80 g fat, 25 g fibre)</button>'+
-   '<p class="tiny muted" style="margin-top:10px">These targets belong to Meal Sudoku. The Today tab keeps its own targets in ⚙︎ Settings.</p></div>');
+   '<div class="grp">Psyllium before meals</div><p class="sub" style="margin:0">Added before dinner, and before any other main meal with 15 g or more carbs (most 2 a day). It counts in your day.</p>'+
+   '<label class="chkl"><input type="checkbox" id="dOn"'+(S.drink.on?" checked":"")+'> Add psyllium before meals</label>'+
+   '<label>Psyllium per drink (g)</label><input id="dG" type="number" inputmode="decimal" value="'+S.drink.g+'">'+
+   '<p class="tiny muted" style="margin:4px 0 0">5 g is about 1 teaspoon. To change its nutrition to your pack label, go to Ingredients, Psyllium husk powder, Edit.</p><p class="err" id="dErr"></p>'+
+   '<button class="btn" id="dSave" style="width:100%;margin-top:6px">Save psyllium setting</button>'+
+   '<div class="grp">App</div><label class="chkl"><input type="checkbox" id="oShow"'+(S.hideOthers?"":" checked")+'> Show the other tabs (Today, Foods, Guide, Habits)</label><p class="tiny muted" style="margin:4px 0 0">Their saved data is kept either way.</p></div>');
  }
  if(tab==="bak"){
   h.push('<p class="sub">A backup file holds everything in My Portion Plan: Meal Sudoku (foods, meals, favourites, history, targets) and your Today, Foods and Habits data.</p>'+
@@ -2400,7 +2433,8 @@ function bindManage(){
   if(b.dataset.fdrm){S.favD=S.favD.filter(function(f){return f.id!==b.dataset.fdrm;}); save(); renderManage(); toast("Favourite day removed"); return;}
   if(b.dataset.fmrm){S.favM=S.favM.filter(function(x){return x!==b.dataset.fmrm;}); save(); renderManage(); toast("Favourite removed"); return;}
   if(b.id==="tSave"){saveTargets(); return;}
-  if(b.id==="tDef"){S.T=JSON.parse(JSON.stringify(DEF_T)); if(S.plan) optimise(S.plan,S.T); save(); renderManage(); toast("Original targets restored"); return;}
+  if(b.id==="dSave"){var g=+$("dG").value; if(!(g>=1&&g<=15)){$("dErr").textContent="Type between 1 and 15 g."; return;} $("dErr").textContent=""; S.drink={on:$("dOn").checked,g:g}; if(S.plan) finish(S.plan); save(); toast("Psyllium setting saved"+(S.plan?" - day recalculated":"")); return;}
+  if(b.id==="tDef"){S.T=JSON.parse(JSON.stringify(DEF_T)); if(S.plan) finish(S.plan); save(); renderManage(); toast("Original targets restored"); return;}
   if(b.id==="bExp"){exportBackup(); return;}
   if(b.id==="bReset"){dlg('<h3>Reset Meal Sudoku?</h3><p class="sub">This deletes your Meal Sudoku foods, meals, favourites, history and targets from this device and cannot be undone. Download a backup first if you might want them back.</p>',function(){
    try{localStorage.removeItem(KEY);}catch(e){} S=fresh(); rebuild(); save(); closeManage(); toast("Meal Sudoku reset");},"Delete","red"); return;}
@@ -2408,6 +2442,7 @@ function bindManage(){
  var s=$("iSearch"); if(s) s.oninput=function(){var q=s.value.trim().toLowerCase(); B.querySelectorAll(".lrow[data-name]").forEach(function(r){r.style.display=!q||r.dataset.name.indexOf(q)>-1?"":"none";});};
  var t=$("tK"); if(t){var chk=function(){var p=+$("tP").value,c=+$("tC").value,f=+$("tF").value; $("tChk").textContent="Your macros add up to about "+Math.round(p*4+c*4+f*9).toLocaleString("en-GB")+" kcal (protein and carbs 4 kcal/g, fat 9 kcal/g). Real food totals can differ slightly.";};
   ["tK","tP","tC","tF","tFb"].forEach(function(id){$(id).oninput=chk;}); chk();}
+ var oS=$("oShow"); if(oS) oS.onchange=function(){S.hideOthers=!oS.checked; save(); applyHide(); toast(oS.checked?"Other tabs shown":"Other tabs hidden");};
  var f=$("bImp"); if(f) f.onchange=function(){importBackup(f.files[0]); f.value="";};
 }
 function saveTargets(){
@@ -2417,7 +2452,7 @@ function saveTargets(){
  if(!(v.c>=10&&v.c<=400)) return E.textContent="Total carbohydrates must be between 10 and 400 g.";
  if(!(v.f>=20&&v.f<=250)) return E.textContent="Fat must be between 20 and 250 g.";
  if(!(v.fb>=5&&v.fb<=80)) return E.textContent="Fibre must be between 5 and 80 g.";
- S.T=v; if(S.plan) optimise(S.plan,S.T); save(); E.textContent=""; toast("Targets saved"+(S.plan?" - day recalculated":""));
+ S.T=v; if(S.plan) finish(S.plan); save(); E.textContent=""; toast("Targets saved"+(S.plan?" - day recalculated":""));
 }
 function catOpts(sel){return ["Protein","Dairy","Vegetable","Fruit","Fat","Carb","Extra"].map(function(c){return '<option'+(c===sel?" selected":"")+'>'+c+'</option>';}).join("");}
 function editIng(id){
@@ -2455,14 +2490,14 @@ function editIng(id){
    o.n=n;o.cat=$("eCat").value;o.prep=$("ePrep").value;o.k=k;o.p=p;o.c=c;o.fb=fb;o.f=f;o.cx=$("eCx").checked;o.src=$("eSrc").value.trim()||"Not stated";o.est=$("eEst").checked;
    o.hand=hand;o.hg=hg;o.hu=hand==="house"?[hu1,hu2]:null;o.min=mn;o.max=mx;o.cap=cp;o.opt=$("eOpt").checked; if(o.step!==50) o.step=mx<=20?1:5;
    var chk=4*p+4*(o.cx?c:c-fb)+2*fb+9*f; // rough check incl. fibre at 2 kcal/g
-   if(!id) S.ing.push(o); rebuild(); if(S.plan) optimise(S.plan,S.T); save(); renderManage();
+   if(!id) S.ing.push(o); rebuild(); if(S.plan) finish(S.plan); save(); renderManage();
    toast(Math.abs(chk-k)>Math.max(25,k*0.2)?"Saved - note: kcal looks different from the macros, please double-check the label":"Ingredient saved");
   },"Save");
  if(id&&$("eDel")) $("eDel").onclick=function(){
   closeDlg(); setTimeout(function(){dlg('<h3>Remove '+esc(g.n)+'?</h3><p class="sub">'+(used.length?"It will also be taken out of: "+used.map(function(m){return esc(m.n);}).join(", ")+". ":"")+'This cannot be undone (except by restoring a backup).</p>',function(){
    S.ing=S.ing.filter(function(x){return x.id!==id;}); S.meals.forEach(function(m){m.items=m.items.filter(function(it){return it.i!==id;});});
    if(S.plan) S.plan.slots.forEach(function(sl){sl.items=sl.items.filter(function(it){return it.i!==id;});});
-   rebuild(); if(S.plan) optimise(S.plan,S.T); save(); renderManage(); toast("Ingredient removed");},"Remove","red");},50);};
+   rebuild(); if(S.plan) finish(S.plan); save(); renderManage(); toast("Ingredient removed");},"Remove","red");},50);};
 }
 function editMeal(id){
  var m=id?JSON.parse(JSON.stringify(mealById(id))):{id:null,n:"",slot:"lunch",pk:"",items:[],prep:"",on:true};
@@ -2511,7 +2546,12 @@ function importBackup(file){
 }
 
 /* ---------- START ---------- */
-function start(){root=$("msRoot"); if(!root) return; ensureDom(); root.addEventListener("click",onClick); render(false);}
+function applyHide(){document.body.classList.toggle("ms-only",!!S.hideOthers);
+ if(S.hideOthers){document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-sudoku");}); document.querySelectorAll("nav.bottom button").forEach(function(x){x.classList.toggle("on",x.dataset.v==="sudoku");});}
+ render(false);}
+function start(){root=$("msRoot"); if(!root) return; ensureDom(); root.addEventListener("click",onClick);
+ if(S.plan&&S.drink.on&&!S.plan.slots.some(function(x){return x.kind==="drink";})){finish(S.plan); save();}
+ applyHide();}
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
 window.MealSudoku={S:function(){return S;},shuffle:function(){var ok=shuffleDay();render(ok);return ok;},replace:replaceSlot,evaluate:function(){return S.plan?evaluate(S.plan):null;},dayText:function(){return dayText();},line:line,mealTot:mealTot,dayTot:dayTot,handText:function(id,g){return handText(IG[id],g);}};
 })();
